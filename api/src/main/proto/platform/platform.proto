@@ -35,5 +35,5 @@ message TrainMessage {
   string id = 1;
   SizeType size_type = 2;
   int32 occupancy = 3;
+  bool has_double_traction = 4;
 }
-
