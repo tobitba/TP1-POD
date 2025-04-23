@@ -10,11 +10,11 @@ import "google/protobuf/empty.proto";
 import "shared.proto";
 
 service PlatformAdminService {
-  rpc Add(SizeTypeMessage) returns (google.protobuf.Int32Value);
+  rpc Add(SizeMessage) returns (google.protobuf.Int32Value);
   rpc Status(google.protobuf.Int32Value) returns (shared.PlatformMessage);
   rpc Toggle(google.protobuf.Int32Value) returns (shared.PlatformMessage);
 }
 
-message SizeTypeMessage {
-  shared.SizeType size_type = 1;
+message SizeMessage {
+  shared.Size size = 1;
 }
