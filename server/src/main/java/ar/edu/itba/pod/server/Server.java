@@ -16,7 +16,8 @@ public class Server {
 
         TrainStation trainStation = new TrainStation();
         int port = 50051;
-        io.grpc.Server server = ServerBuilder.forPort(port).addService(new PlatformAdminServant(trainStation))
+        io.grpc.Server server = ServerBuilder.forPort(port)
+                .addService(new PlatformAdminServant(trainStation))
                 .build();
         server.start();
         logger.info("Server started, listening on " + port);
@@ -26,4 +27,5 @@ public class Server {
             server.shutdown();
             logger.info("Server shut down");
         }));
-    }}
+    }
+}
