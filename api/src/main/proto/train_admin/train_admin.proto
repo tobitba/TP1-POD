@@ -28,17 +28,16 @@ message DepartRequest {
   int32 occupancy = 3;
 }
 
-
-
 message PlatformRequestMessage {
-  int32 queueSize = 1;
-  shared.PlatformMessage platform1 = 2;
-  shared.PlatformMessage platform2 = 3; //si platform2 != null -> el tren hace split
+  int32 queue_size = 1;
+  shared.PlatformMessage platform_1 = 2;
+  // Si platform2 != null -> el tren hace split.
+  shared.PlatformMessage platform_2 = 3;
 }
 
 // Preguntar si conviene esto o si conviene usar el de platform_admin
 // y settear todos los datos correctamente aunque no se vayan a usar.
 //message PlatformMessage {
 //  int32 id = 1;
-//  shared.SizeType size_type = 2;
+//  shared.Size size = 2;
 //}
