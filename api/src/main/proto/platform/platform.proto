@@ -4,36 +4,17 @@ package platform;
 
 option java_package = "ar.edu.itba.pod.grpc.platform";
 option java_multiple_files = true;
+
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/empty.proto";
+import "shared.proto";
 
 service PlatformService{
   rpc Add(SizeTypeMessage) returns (google.protobuf.Int32Value);
-  rpc Status(google.protobuf.Int32Value) returns (PlatformMessage);
-  rpc Toggle(google.protobuf.Int32Value) returns (PlatformMessage);
+  rpc Status(google.protobuf.Int32Value) returns (shared.PlatformMessage);
+  rpc Toggle(google.protobuf.Int32Value) returns (shared.PlatformMessage);
 }
 
 message SizeTypeMessage {
-  SizeType size_type = 1;
-}
-
-message PlatformMessage {
-  int32 id = 1;
-  SizeType size_type = 2;
-  bool is_open = 3;
-  TrainMessage train = 4;
-}
-
-enum SizeType {
-  SIZE_TYPE_UNSPECIFIED = 0;
-  SIZE_TYPE_S = 1;
-  SIZE_TYPE_M = 2;
-  SIZE_TYPE_L = 3;
-}
-
-message TrainMessage {
-  string id = 1;
-  SizeType size_type = 2;
-  int32 occupancy = 3;
-  bool has_double_traction = 4;
+  shared.SizeType size_type = 1;
 }

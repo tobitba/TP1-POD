@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package shared;
+
+enum SizeType {
+  SIZE_TYPE_UNSPECIFIED = 0;
+  SIZE_TYPE_S = 1;
+  SIZE_TYPE_M = 2;
+  SIZE_TYPE_L = 3;
+}
+
+message PlatformMessage {
+  int32 id = 1;
+  SizeType size_type = 2;
+  bool is_open = 3;
+  TrainMessage train = 4;
+}
+
+message TrainMessage {
+  string id = 1;
+  SizeType size_type = 2;
+  int32 occupancy = 3;
+  bool has_double_traction = 4;
+}
