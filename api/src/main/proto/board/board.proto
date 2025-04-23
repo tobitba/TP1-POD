@@ -6,3 +6,15 @@ option java_package = "ar.edu.itba.pod.grpc.board";
 option java_multiple_files = true;
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/empty.proto";
+import "shared.proto";
+
+
+service BoardService {
+  rpc Snapshot(google.protobuf.Empty) returns (Board);
+  rpc LiveBoard(stream google.protobuf.StringValue) returns (stream Board); //deberiamos agregar el mensaje a cada anden
+  rpc Purge(google.protobuf.Empty) returns (google.protobuf.StringValue);
+}
+
+message Board {
+  repeated shared.PlatformMessage platforms = 1;
+}

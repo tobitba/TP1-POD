@@ -6,3 +6,26 @@ option java_package = "ar.edu.itba.pod.grpc.alert";
 option java_multiple_files = true;
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/empty.proto";
+
+import "shared.proto";
+
+service AlertService {
+  rpc Register(google.protobuf.Int32Value) returns (stream PlatformAlert);
+  rpc Unregister(google.protobuf.Int32Value) returns (google.protobuf.BoolValue);
+}
+
+message PlatformAlert {
+  AlertType type = 1;
+  shared.PlatformMessage platform = 2;
+}
+
+enum AlertType {
+  ALERT_TYPE_UNSPECIFIED = 0;
+  ALERT_TYPE_REGISTER = 1;
+  ALERT_TYPE_STATUS = 2;
+  ALERT_TYPE_PROCEED = 3;
+  ALERT_TYPE_SPLIT_AND_PROCEED = 4;
+  ALERT_TYPE_UNLOAD = 5;
+  ALERT_TYPE_LOAD = 6;
+  ALERT_TYPE_NEW_MESSAGE = 7;
+    }

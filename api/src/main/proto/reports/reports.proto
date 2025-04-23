@@ -6,3 +6,17 @@ option java_package = "ar.edu.itba.pod.grpc.reports";
 option java_multiple_files = true;
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/empty.proto";
+import "shared.proto";
+
+service ReportService {
+  rpc WaitingTrains(google.protobuf.Empty) returns (WaitingTrainsResponse);
+  rpc History(google.protobuf.Int32Value) returns (HistoryResponse);
+}
+
+message WaitingTrainsResponse {
+  repeated shared.TrainMessage trains = 1;
+}
+
+message HistoryResponse {
+  repeated shared.PlatformMessage platforms_history = 1;
+}

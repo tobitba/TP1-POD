@@ -13,12 +13,27 @@ service TrainAdminService {
   rpc Request(shared.TrainMessage) returns (PlatformRequestMessage);
   // Preguntar si esto tiene sentido.
 //  rpc Consult(google.protobuf.StringValue) returns (PlatformRequestMessage);
+  rpc Proceed(ProceedRequest) returns (shared.PlatformMessage);
+  rpc Depart(DepartRequest) returns (shared.PlatformMessage);
 }
+
+message ProceedRequest {
+  string train_id = 1;
+  int32 platform_id = 2;
+}
+
+message DepartRequest {
+  string train_id = 1;
+  int32 platform_id = 2;
+  int32 occupancy = 3;
+}
+
+
 
 message PlatformRequestMessage {
   int32 queueSize = 1;
-  PlatformRequestMessage platform1 = 2;
-  PlatformRequestMessage platform2 = 3;
+  shared.PlatformMessage platform1 = 2;
+  shared.PlatformMessage platform2 = 3; //si platform2 != null -> el tren hace split
 }
 
 // Preguntar si conviene esto o si conviene usar el de platform_admin
