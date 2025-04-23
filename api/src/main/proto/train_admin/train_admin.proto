@@ -4,5 +4,26 @@ package train_admin;
 
 option java_package = "ar.edu.itba.pod.grpc.train";
 option java_multiple_files = true;
+
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/empty.proto";
+import "shared.proto";
+
+service TrainAdminService {
+  rpc Request(shared.TrainMessage) returns (PlatformRequestMessage);
+  // Preguntar si esto tiene sentido.
+//  rpc Consult(google.protobuf.StringValue) returns (PlatformRequestMessage);
+}
+
+message PlatformRequestMessage {
+  int32 queueSize = 1;
+  PlatformRequestMessage platform1 = 2;
+  PlatformRequestMessage platform2 = 3;
+}
+
+// Preguntar si conviene esto o si conviene usar el de platform_admin
+// y settear todos los datos correctamente aunque no se vayan a usar.
+//message PlatformMessage {
+//  int32 id = 1;
+//  shared.SizeType size_type = 2;
+//}
