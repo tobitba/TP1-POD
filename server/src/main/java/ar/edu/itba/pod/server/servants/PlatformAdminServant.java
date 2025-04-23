@@ -2,6 +2,7 @@ package ar.edu.itba.pod.server.servants;
 
 import ar.edu.itba.pod.grpc.platform.PlatformAdminServiceGrpc;
 import ar.edu.itba.pod.grpc.platform.SizeMessage;
+import ar.edu.itba.pod.server.models.Platform;
 import ar.edu.itba.pod.server.models.TrainStation;
 import com.google.protobuf.Int32Value;
 import io.grpc.stub.StreamObserver;
@@ -24,11 +25,15 @@ public class PlatformAdminServant extends PlatformAdminServiceGrpc.PlatformAdmin
 
     @Override
     public void status(Int32Value request, StreamObserver<Shared.PlatformMessage> responseObserver) {
-        super.status(request, responseObserver);
+        Platform platform = trainStation.getPlatformById(request.getValue());
+        responseObserver.onNext(platform.toMessage());
+        responseObserver.onCompleted();
     }
 
     @Override
     public void toggle(Int32Value request, StreamObserver<Shared.PlatformMessage> responseObserver) {
-        super.toggle(request, responseObserver);
+        Platform platform = trainStation.togglePlatform(request.getValue());
+        responseObserver.onNext(platform.toMessage());
+        responseObserver.onCompleted();
     }
 }

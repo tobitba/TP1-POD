@@ -29,6 +29,14 @@ public class Platform implements Comparable<Platform>, ToMessage<Shared.Platform
         this.train = train;
     }
 
+    public boolean isIdle() {
+        return train == null;
+    }
+
+    public void toggle() {
+        isOpen = !isOpen;
+    }
+
     @Override
     public Shared.PlatformMessage toMessage() {
         return Shared.PlatformMessage.newBuilder()
