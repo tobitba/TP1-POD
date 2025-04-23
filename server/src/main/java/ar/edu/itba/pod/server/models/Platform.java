@@ -4,7 +4,6 @@ import ar.edu.itba.pod.server.interfaces.ToMessage;
 import shared.Shared;
 
 public class Platform implements Comparable<Platform>, ToMessage<Shared.PlatformMessage> {
-
     private final int id;
     private final Shared.Size size;
     private boolean isOpen;

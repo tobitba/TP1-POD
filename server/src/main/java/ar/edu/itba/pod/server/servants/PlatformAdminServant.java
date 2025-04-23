@@ -12,7 +12,7 @@ public class PlatformAdminServant extends PlatformAdminServiceGrpc.PlatformAdmin
 
     private final TrainStation trainStation;
 
-    public PlatformAdminServant (TrainStation trainStation){
+    public PlatformAdminServant(TrainStation trainStation) {
         this.trainStation = trainStation;
     }
 
