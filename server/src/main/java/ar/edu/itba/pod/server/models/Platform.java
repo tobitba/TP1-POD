@@ -1,15 +1,17 @@
 package ar.edu.itba.pod.server.models;
 
 import ar.edu.itba.pod.server.interfaces.ToMessage;
+import shared.PlatformMessage;
 import shared.Shared;
+import shared.Size;
 
-public class Platform implements Comparable<Platform>, ToMessage<Shared.PlatformMessage> {
+public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage> {
     private final int id;
-    private final Shared.Size size;
+    private final Size size;
     private boolean isOpen;
     private Train train;
 
-    public Platform(int id, Shared.Size size) {
+    public Platform(int id, Size size) {
         this.id = id;
         this.size = size;
         isOpen = true; // Asumo que se crea abierto y libre.
@@ -37,8 +39,8 @@ public class Platform implements Comparable<Platform>, ToMessage<Shared.Platform
     }
 
     @Override
-    public Shared.PlatformMessage toMessage() {
-        return Shared.PlatformMessage.newBuilder()
+    public PlatformMessage toMessage() {
+        return PlatformMessage.newBuilder()
                 .setId(id)
                 .setSize(size)
                 .setIsOpen(isOpen)

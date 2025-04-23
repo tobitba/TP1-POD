@@ -1,6 +1,8 @@
 package ar.edu.itba.pod.server.models;
 
 import shared.Shared;
+import shared.Size;
+import shared.TrainMessage;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -12,21 +14,21 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class TrainStation {
 
-    private final Map<Shared.Size, ConcurrentSkipListSet<Platform>> platforms
-            = Collections.synchronizedMap(new EnumMap<>(Shared.Size.class)); //TODO: revisar concurrent
+    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms
+            = Collections.synchronizedMap(new EnumMap<>(Size.class)); //TODO: revisar concurrent
 
-    private final Queue<Shared.TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
+    private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
 
     private final AtomicInteger platformCount = new AtomicInteger(1);
 
     public TrainStation() {
-        for (Shared.Size size : Shared.Size.values()) {
+        for (Size size : Size.values()) {
             platforms.put(size, new ConcurrentSkipListSet<>());
         }
     }
 
-    public int addPlatform(Shared.Size size) {
-        if (size == Shared.Size.SIZE_UNSPECIFIED) {
+    public int addPlatform(Size size) {
+        if (size == Size.SIZE_UNSPECIFIED) {
             // error
 
         }
@@ -52,7 +54,7 @@ public class TrainStation {
         Platform platform = getPlatformById(id);
         synchronized (platform) {
             if (!platform.isIdle()) {
-                //error
+                // error
             }
             platform.toggle();
             return platform;
