@@ -1,6 +1,7 @@
 package ar.edu.itba.pod.server.models;
 
 
+import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
 import shared.Size;
 import shared.TrainMessage;
 
@@ -52,7 +53,7 @@ public class TrainStation {
         Platform platform = getPlatformById(id);
         synchronized (platform) {
             if (!platform.isIdle()) {
-                // error
+                throw new IllegalPlatformToggle(id);
             }
             platform.toggle();
             return platform;
