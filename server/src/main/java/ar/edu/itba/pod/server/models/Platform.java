@@ -47,7 +47,6 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         if( train != null){
             builder.setTrain(train.toMessage());
         }
-        System.out.println(isOpen);
         return builder.build();
     }
 }
