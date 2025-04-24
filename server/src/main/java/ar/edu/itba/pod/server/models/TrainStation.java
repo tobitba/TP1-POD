@@ -8,14 +8,16 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TrainStation {
 
+
     private final Map<Size, ConcurrentSkipListSet<Platform>> platforms
-            = Collections.synchronizedMap(new EnumMap<>(Size.class)); //TODO: revisar concurrent
+            = new ConcurrentHashMap<>(); //TODO: revisar concurrent
 
     private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
 
