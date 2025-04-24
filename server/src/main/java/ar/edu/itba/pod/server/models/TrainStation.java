@@ -36,7 +36,7 @@ public class TrainStation {
 
     public Platform getPlatformById(int id) {
         if (id > platformCount.get()) {
-            //error
+            throw new NoSuchElementException("There is no platform with id %d".formatted(id));
         }
         for (ConcurrentSkipListSet<Platform> sizePlatforms : platforms.values()) {
             for (Platform platform : sizePlatforms) {
