@@ -28,8 +28,7 @@ public class TrainStation {
 
     public int addPlatform(Size size) {
         if (size == Size.SIZE_UNSPECIFIED) {
-            // error
-
+            throw new IllegalArgumentException("Size must be specified");
         }
         platforms.get(size).add(new Platform(platformCount.get(), size));
         return platformCount.getAndAdd(1);
