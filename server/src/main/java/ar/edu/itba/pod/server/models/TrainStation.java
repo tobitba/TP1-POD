@@ -47,7 +47,6 @@ public class TrainStation {
                 }
             }
         }
-        System.out.println("WTF");
         throw new RuntimeException("This should never happen");
     }
 
