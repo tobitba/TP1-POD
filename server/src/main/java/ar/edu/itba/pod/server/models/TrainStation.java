@@ -1,20 +1,20 @@
 package ar.edu.itba.pod.server.models;
 
-
 import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
 import shared.Size;
 import shared.TrainMessage;
 
-import java.util.*;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TrainStation {
-
-
-    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms
-            = new HashMap<>(); //TODO: revisar concurrent
+    //TODO: revisar concurrent
+    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms = new EnumMap<>(Size.class);
 
     private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
 
