@@ -10,18 +10,24 @@ import java.util.NoSuchElementException;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentSkipListSet;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
 
 public class TrainStation {
     //TODO: revisar concurrent
     private final Map<Size, ConcurrentSkipListSet<Platform>> platforms;
+    private final CopyOnWriteArrayList<Platform> orderedPlatforms;
     private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
     private final BoardManager boardManager;
+    //TODO: revisar si se puede cambiar por un int comun
     private final AtomicInteger platformCount = new AtomicInteger(0);
+    private final ReentrantLock writeOrderedPlatformsLock = new ReentrantLock();
     private final static int PLATFORM_COUNT_INCREMENT = 1;
 
-    public TrainStation(Map<Size, ConcurrentSkipListSet<Platform>> platforms, BoardManager boardManager) {
+    public TrainStation(Map<Size, ConcurrentSkipListSet<Platform>> platforms, final CopyOnWriteArrayList<Platform> orderedPlatforms, BoardManager boardManager) {
         this.platforms = platforms;
+        this.orderedPlatforms = orderedPlatforms;
         this.boardManager = boardManager;
     }
 
@@ -29,8 +35,17 @@ public class TrainStation {
         if (size == Size.SIZE_UNSPECIFIED) {
             throw new IllegalArgumentException("Size must be specified");
         }
-        int id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT);
-        platforms.get(size).add(new Platform(id, size));
+        int id;
+        Platform platform;
+        writeOrderedPlatformsLock.lock();
+        try {
+            id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT);
+            platform = new Platform(id, size);
+            orderedPlatforms.add(platform);
+        } finally {
+            writeOrderedPlatformsLock.unlock();
+        }
+        platforms.get(size).add(platform);
         return id;
     }
 
@@ -38,14 +53,7 @@ public class TrainStation {
         if (id > platformCount.get()) {
             throw new NoSuchElementException("There is no platform with id %d".formatted(id));
         }
-        for (ConcurrentSkipListSet<Platform> sizePlatforms : platforms.values()) {
-            for (Platform platform : sizePlatforms) {
-                if (platform.getId() == id) {
-                    return platform;
-                }
-            }
-        }
-        throw new RuntimeException("This should never happen");
+        return orderedPlatforms.get(id - 1);
     }
 
     public Platform togglePlatform(int id) {
