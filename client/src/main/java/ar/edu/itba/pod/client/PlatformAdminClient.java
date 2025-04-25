@@ -1,5 +1,6 @@
 package ar.edu.itba.pod.client;
 
+import ar.edu.itba.pod.client.constants.Arguments;
 import ar.edu.itba.pod.client.utils.SizeMapper;
 import ar.edu.itba.pod.grpc.platform.PlatformAdminServiceGrpc;
 import ar.edu.itba.pod.grpc.platform.SizeMessage;
@@ -14,17 +15,17 @@ import java.util.concurrent.TimeUnit;
 
 public class PlatformAdminClient {
     public static void main(String[] args) throws InterruptedException {
-        ManagedChannel channel = ManagedChannelBuilder.forTarget(System.getProperty("serverAddress"))
+        ManagedChannel channel = ManagedChannelBuilder.forTarget(System.getProperty(Arguments.SERVER_ADDRESS))
                 .usePlaintext()
                 .build();
 
-        final String action = System.getProperty("action");
+        final String action = System.getProperty(Arguments.ACTION);
 
         PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub = PlatformAdminServiceGrpc.newBlockingStub(channel);
 
         switch (action){
             case "add": {
-                final String sizeType = System.getProperty("size");
+                final String sizeType = System.getProperty(Arguments.SIZE);
                 final Size size = SizeMapper.fromString(sizeType);
                 final SizeMessage sizeTypeMessage = SizeMessage.newBuilder()
                         .setSize(size)
@@ -34,7 +35,7 @@ public class PlatformAdminClient {
                 break;
             }
             case "status": {
-                final int platformId = Integer.parseInt(System.getProperty("platform"));
+                final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
                 final PlatformMessage platformMessage = stub.status(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
                 if (isOpen){
@@ -53,7 +54,7 @@ public class PlatformAdminClient {
                 break;
             }
             case "toggle": {
-                final int platformId = Integer.parseInt(System.getProperty("platform"));
+                final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
                 final PlatformMessage platformMessage = stub.toggle(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
                 if (isOpen){
