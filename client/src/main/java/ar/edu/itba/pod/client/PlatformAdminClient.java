@@ -6,8 +6,6 @@ import ar.edu.itba.pod.grpc.platform.SizeMessage;
 import com.google.protobuf.Int32Value;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import shared.Size;
 import shared.PlatformMessage;
 import shared.TrainMessage;
@@ -15,8 +13,6 @@ import shared.TrainMessage;
 import java.util.concurrent.TimeUnit;
 
 public class PlatformAdminClient {
-    private static final Logger logger = LoggerFactory.getLogger(PlatformAdminClient.class);
-
     public static void main(String[] args) throws InterruptedException {
         ManagedChannel channel = ManagedChannelBuilder.forTarget(System.getProperty("serverAddress"))
                 .usePlaintext()
@@ -34,7 +30,7 @@ public class PlatformAdminClient {
                         .setSize(size)
                         .build();
                 final Int32Value response = stub.add(sizeTypeMessage);
-                logger.info(String.format("\uD83D\uDE89 Platform #%d (%s) added\n", response.getValue(), size));
+                System.out.printf("\uD83D\uDE89 Platform #%d (%s) added\n%n", response.getValue(), size);
                 break;
             }
             case "status": {
@@ -44,15 +40,15 @@ public class PlatformAdminClient {
                 if (isOpen){
                     if (platformMessage.hasTrain()){
                         final TrainMessage train = platformMessage.getTrain();
-                        logger.info(String.format("\uD83D\uDE85%s (%s) unloaded %d\uD83E\uDDCDin \uD83D\uDE89 Platform #%d (%s)",
-                                train.getId(), train.getSize(), train.getOccupancy(), platformId, platformMessage.getSize()));
+                        System.out.printf("\uD83D\uDE85%s (%s) unloaded %d\uD83E\uDDCDin \uD83D\uDE89 Platform #%d (%s)",
+                                train.getId(), train.getSize(), train.getOccupancy(), platformId, platformMessage.getSize());
                     }
                     else {
-                        logger.info(String.format("\uD83D\uDE89 Platform #%d (%s) is IDLE", platformId, platformMessage.getSize()));
+                        System.out.printf("\uD83D\uDE89 Platform #%d (%s) is IDLE", platformId, platformMessage.getSize());
                     }
                 }
                 else {
-                    logger.info(String.format("\uD83D\uDE89 Platform #%d (%s) is CLOSED", platformId, platformMessage.getSize()));
+                    System.out.printf("\uD83D\uDE89 Platform #%d (%s) is CLOSED", platformId, platformMessage.getSize());
                 }
                 break;
             }
@@ -61,10 +57,10 @@ public class PlatformAdminClient {
                 final PlatformMessage platformMessage = stub.toggle(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
                 if (isOpen){
-                    logger.info(String.format("\uD83D\uDE89 Platform #%d (%s) is OPEN", platformId, platformMessage.getSize()));
+                    System.out.printf("\uD83D\uDE89 Platform #%d (%s) is OPEN", platformId, platformMessage.getSize());
                 }
                 else {
-                    logger.info(String.format("\uD83D\uDE89 Platform #%d (%s) is CLOSED", platformId, platformMessage.getSize()));
+                    System.out.printf("\uD83D\uDE89 Platform #%d (%s) is CLOSED", platformId, platformMessage.getSize());
                 }
                 break;
             }
