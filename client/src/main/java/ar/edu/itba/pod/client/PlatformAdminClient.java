@@ -68,11 +68,7 @@ public class PlatformAdminClient {
             }
             default:
                 System.out.printf(Messages.UNKNOWN_ACTION, action);
-                channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
-                System.exit(1);
         }
-
         channel.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
-
     }
 }
