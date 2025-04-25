@@ -26,10 +26,9 @@ public class PlatformAdminClient {
 
         switch (action){
             case "add": {
-                final String sizeType = System.getProperty(Arguments.SIZE);
-                final Size size = SizeMapper.fromString(sizeType);
+                final String size = System.getProperty(Arguments.SIZE);
                 final SizeMessage sizeTypeMessage = SizeMessage.newBuilder()
-                        .setSize(size)
+                        .setSize(SizeMapper.fromString(size))
                         .build();
                 final Int32Value response = stub.add(sizeTypeMessage);
                 System.out.printf(Messages.PLATFORM_ADDED, response.getValue(), size);
@@ -39,18 +38,19 @@ public class PlatformAdminClient {
                 final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
                 final PlatformMessage platformMessage = stub.status(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
+                final String size = SizeMapper.toString(platformMessage.getSize());
                 if (isOpen){
                     if (platformMessage.hasTrain()){
                         final TrainMessage train = platformMessage.getTrain();
                         System.out.printf(Messages.TRAIN_UNLOADED,
-                                train.getId(), train.getSize(), train.getOccupancy(), platformId, platformMessage.getSize());
+                                train.getId(), train.getSize(), train.getOccupancy(), platformId, size);
                     }
                     else {
-                        System.out.printf(Messages.PLATFORM_IDLE, platformId, platformMessage.getSize());
+                        System.out.printf(Messages.PLATFORM_IDLE, platformId, size);
                     }
                 }
                 else {
-                    System.out.printf(Messages.PLATFORM_CLOSED, platformId, platformMessage.getSize());
+                    System.out.printf(Messages.PLATFORM_CLOSED, platformId, size);
                 }
                 break;
             }
@@ -58,11 +58,12 @@ public class PlatformAdminClient {
                 final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
                 final PlatformMessage platformMessage = stub.toggle(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
+                final String size = SizeMapper.toString(platformMessage.getSize());
                 if (isOpen){
-                    System.out.printf(Messages.PLATFORM_OPEN, platformId, platformMessage.getSize());
+                    System.out.printf(Messages.PLATFORM_OPEN, platformId, size);
                 }
                 else {
-                    System.out.printf(Messages.PLATFORM_CLOSED, platformId, platformMessage.getSize());
+                    System.out.printf(Messages.PLATFORM_CLOSED, platformId, size);
                 }
                 break;
             }
