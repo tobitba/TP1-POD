@@ -1,6 +1,7 @@
 package ar.edu.itba.pod.client;
 
 import ar.edu.itba.pod.client.constants.Arguments;
+import ar.edu.itba.pod.client.constants.Messages;
 import ar.edu.itba.pod.client.utils.SizeMapper;
 import ar.edu.itba.pod.grpc.platform.PlatformAdminServiceGrpc;
 import ar.edu.itba.pod.grpc.platform.SizeMessage;
@@ -31,7 +32,7 @@ public class PlatformAdminClient {
                         .setSize(size)
                         .build();
                 final Int32Value response = stub.add(sizeTypeMessage);
-                System.out.printf("\uD83D\uDE89 Platform #%d (%s) added\n%n", response.getValue(), size);
+                System.out.printf(Messages.PLATFORM_ADDED, response.getValue(), size);
                 break;
             }
             case "status": {
@@ -41,15 +42,15 @@ public class PlatformAdminClient {
                 if (isOpen){
                     if (platformMessage.hasTrain()){
                         final TrainMessage train = platformMessage.getTrain();
-                        System.out.printf("\uD83D\uDE85%s (%s) unloaded %d\uD83E\uDDCDin \uD83D\uDE89 Platform #%d (%s)",
+                        System.out.printf(Messages.TRAIN_UNLOADED,
                                 train.getId(), train.getSize(), train.getOccupancy(), platformId, platformMessage.getSize());
                     }
                     else {
-                        System.out.printf("\uD83D\uDE89 Platform #%d (%s) is IDLE", platformId, platformMessage.getSize());
+                        System.out.printf(Messages.PLATFORM_IDLE, platformId, platformMessage.getSize());
                     }
                 }
                 else {
-                    System.out.printf("\uD83D\uDE89 Platform #%d (%s) is CLOSED", platformId, platformMessage.getSize());
+                    System.out.printf(Messages.PLATFORM_CLOSED, platformId, platformMessage.getSize());
                 }
                 break;
             }
@@ -58,10 +59,10 @@ public class PlatformAdminClient {
                 final PlatformMessage platformMessage = stub.toggle(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
                 if (isOpen){
-                    System.out.printf("\uD83D\uDE89 Platform #%d (%s) is OPEN", platformId, platformMessage.getSize());
+                    System.out.printf(Messages.PLATFORM_OPEN, platformId, platformMessage.getSize());
                 }
                 else {
-                    System.out.printf("\uD83D\uDE89 Platform #%d (%s) is CLOSED", platformId, platformMessage.getSize());
+                    System.out.printf(Messages.PLATFORM_CLOSED, platformId, platformMessage.getSize());
                 }
                 break;
             }
