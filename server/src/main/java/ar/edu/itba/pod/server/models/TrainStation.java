@@ -18,7 +18,8 @@ public class TrainStation {
 
     private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
 
-    private final AtomicInteger platformCount = new AtomicInteger(1);
+    private final AtomicInteger platformCount = new AtomicInteger(0);
+    private final static int PLATFORM_COUNT_INCREMENT = 1;
 
     public TrainStation() {
         for (Size size : Size.values()) {
@@ -30,8 +31,9 @@ public class TrainStation {
         if (size == Size.SIZE_UNSPECIFIED) {
             throw new IllegalArgumentException("Size must be specified");
         }
-        platforms.get(size).add(new Platform(platformCount.get(), size));
-        return platformCount.getAndAdd(1);
+        int id;
+        platforms.get(size).add(new Platform(id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT), size));
+        return id;
     }
 
     public Platform getPlatformById(int id) {
@@ -45,6 +47,7 @@ public class TrainStation {
                 }
             }
         }
+        System.out.println("WTF");
         throw new RuntimeException("This should never happen");
     }
 
