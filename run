@@ -6,15 +6,16 @@ if [ -z "$1" ]; then
 fi
 
 module="$1"
-shift  # Shift arguments so that $@ contains only additional arguments
+shift # Shift arguments so that $@ contains only additional arguments
 
 dir="$module/target"
 target="tpe1-g10-$module-0.0.1"
-run_script="$dir/$target/run-$module.sh"
+run_script="run-$module.sh"
 
 # If target is uncompressed, run inner script in-place (`exec` replaces this process).
 if [ -d "$dir/$target" ]; then
-  exec "$run_script" "$@"
+  cd "$dir/$target" || exit 1
+  exec "./$run_script" "$@"
 fi
 
 # Else check if tar is present.
@@ -23,7 +24,8 @@ if [ -f "$archive" ]; then
   echo "Extracting $archive..."
   tar -pxzf "$archive" -C "$dir"
   echo "Extraction complete."
-  exec "$run_script" "$@"
+  cd "$dir/$target" || exit 1
+  exec "./$run_script" "$@"
 else
   echo "Error: missing $archive. You probably need to run \`mvn clean package\`"
   exit 1
