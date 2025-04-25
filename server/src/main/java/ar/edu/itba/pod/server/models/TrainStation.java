@@ -14,25 +14,23 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class TrainStation {
     //TODO: revisar concurrent
-    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms = new EnumMap<>(Size.class);
-
+    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms;
     private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
-
+    private final BoardManager boardManager;
     private final AtomicInteger platformCount = new AtomicInteger(0);
     private final static int PLATFORM_COUNT_INCREMENT = 1;
 
-    public TrainStation() {
-        for (Size size : Size.values()) {
-            platforms.put(size, new ConcurrentSkipListSet<>());
-        }
+    public TrainStation(Map<Size, ConcurrentSkipListSet<Platform>> platforms, BoardManager boardManager) {
+        this.platforms = platforms;
+        this.boardManager = boardManager;
     }
 
     public int addPlatform(Size size) {
         if (size == Size.SIZE_UNSPECIFIED) {
             throw new IllegalArgumentException("Size must be specified");
         }
-        int id;
-        platforms.get(size).add(new Platform(id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT), size));
+        int id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT);
+        platforms.get(size).add(new Platform(id, size));
         return id;
     }
 
