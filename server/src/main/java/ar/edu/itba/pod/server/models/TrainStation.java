@@ -1,25 +1,25 @@
 package ar.edu.itba.pod.server.models;
 
-import shared.Shared;
+import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
 import shared.Size;
 import shared.TrainMessage;
 
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class TrainStation {
-
-    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms
-            = Collections.synchronizedMap(new EnumMap<>(Size.class)); //TODO: revisar concurrent
+    //TODO: revisar concurrent
+    private final Map<Size, ConcurrentSkipListSet<Platform>> platforms = new EnumMap<>(Size.class);
 
     private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
 
-    private final AtomicInteger platformCount = new AtomicInteger(1);
+    private final AtomicInteger platformCount = new AtomicInteger(0);
+    private final static int PLATFORM_COUNT_INCREMENT = 1;
 
     public TrainStation() {
         for (Size size : Size.values()) {
@@ -29,16 +29,16 @@ public class TrainStation {
 
     public int addPlatform(Size size) {
         if (size == Size.SIZE_UNSPECIFIED) {
-            // error
-
+            throw new IllegalArgumentException("Size must be specified");
         }
-        platforms.get(size).add(new Platform(platformCount.get(), size));
-        return platformCount.getAndAdd(1);
+        int id;
+        platforms.get(size).add(new Platform(id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT), size));
+        return id;
     }
 
     public Platform getPlatformById(int id) {
         if (id > platformCount.get()) {
-            //error
+            throw new NoSuchElementException("There is no platform with id %d".formatted(id));
         }
         for (ConcurrentSkipListSet<Platform> sizePlatforms : platforms.values()) {
             for (Platform platform : sizePlatforms) {
@@ -54,7 +54,7 @@ public class TrainStation {
         Platform platform = getPlatformById(id);
         synchronized (platform) {
             if (!platform.isIdle()) {
-                // error
+                throw new IllegalPlatformToggle(id);
             }
             platform.toggle();
             return platform;

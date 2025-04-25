@@ -40,11 +40,13 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
 
     @Override
     public PlatformMessage toMessage() {
-        return PlatformMessage.newBuilder()
-                .setId(id)
+        PlatformMessage.Builder builder = PlatformMessage.newBuilder();
+        builder.setId(id)
                 .setSize(size)
-                .setIsOpen(isOpen)
-                .setTrain(train.toMessage())
-                .build();
+                .setIsOpen(isOpen);
+        if( train != null){
+            builder.setTrain(train.toMessage());
+        }
+        return builder.build();
     }
 }
