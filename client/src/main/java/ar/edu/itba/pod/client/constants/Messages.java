@@ -12,4 +12,5 @@ public class Messages {
     public static final String PLATFORM_CLOSED = "\uD83D\uDE89 Platform #%d (%s) is CLOSED";
     public static final String PLATFORM_OPEN = "\uD83D\uDE89 Platform #%d (%s) is OPEN";
 
+    public static final String UNKNOWN_ACTION = "Unknown action: %s";
 }
