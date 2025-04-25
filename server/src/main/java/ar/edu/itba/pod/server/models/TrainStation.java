@@ -1,6 +1,5 @@
 package ar.edu.itba.pod.server.models;
 
-
 import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
 import shared.Size;
 import shared.TrainMessage;
