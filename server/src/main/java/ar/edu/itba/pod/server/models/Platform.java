@@ -10,6 +10,7 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
     private final Size size;
     private boolean isOpen;
     private Train train;
+    private String announcement = "";
 
     public Platform(int id, Size size) {
         this.id = id;
@@ -28,6 +29,14 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
 
     public void setTrain(Train train) {
         this.train = train;
+    }
+
+    public void setAnnouncement(String announcement){
+        this.announcement = announcement;
+    }
+
+    public String getAnnouncement(){
+        return announcement;
     }
 
     public boolean isIdle() {

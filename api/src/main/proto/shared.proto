@@ -23,4 +23,5 @@ message TrainMessage {
   Size size = 2;
   int32 occupancy = 3;
   bool has_double_traction = 4;
+  string Announcement = 5;
 }
