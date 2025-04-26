@@ -16,6 +16,7 @@ message PlatformMessage {
   Size size = 2;
   bool is_open = 3;
   TrainMessage train = 4;
+  string Announcement = 5;
 }
 
 message TrainMessage {
@@ -23,5 +24,4 @@ message TrainMessage {
   Size size = 2;
   int32 occupancy = 3;
   bool has_double_traction = 4;
-  string Announcement = 5;
 }

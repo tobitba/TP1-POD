@@ -52,7 +52,8 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         PlatformMessage.Builder builder = PlatformMessage.newBuilder();
         builder.setId(id)
                 .setSize(size)
-                .setIsOpen(isOpen);
+                .setIsOpen(isOpen)
+                .setAnnouncement(announcement);
         if( train != null){
             builder.setTrain(train.toMessage());
         }
