@@ -1,5 +1,6 @@
 package ar.edu.itba.pod.client;
 
+import ar.edu.itba.pod.client.constants.ArgumentValues;
 import ar.edu.itba.pod.client.constants.Arguments;
 import ar.edu.itba.pod.client.constants.Messages;
 import ar.edu.itba.pod.client.utils.SizeMapper;
@@ -22,7 +23,7 @@ public class PlatformAdminClient extends Client {
         final String action = System.getProperty(Arguments.ACTION);
 
         switch (action){
-            case "add": {
+            case ArgumentValues.ADD: {
                 final String size = System.getProperty(Arguments.SIZE);
                 final SizeMessage sizeTypeMessage = SizeMessage.newBuilder()
                         .setSize(SizeMapper.fromString(size))
@@ -31,7 +32,7 @@ public class PlatformAdminClient extends Client {
                 System.out.printf(Messages.PLATFORM_ADDED, response.getValue(), size);
                 break;
             }
-            case "status": {
+            case ArgumentValues.STATUS: {
                 final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
                 final PlatformMessage platformMessage = stub.status(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
@@ -51,7 +52,7 @@ public class PlatformAdminClient extends Client {
                 }
                 break;
             }
-            case "toggle": {
+            case ArgumentValues.TOGGLE: {
                 final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
                 final PlatformMessage platformMessage = stub.toggle(Int32Value.of(platformId));
                 final boolean isOpen = platformMessage.getIsOpen();
