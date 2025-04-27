@@ -19,10 +19,13 @@ public class BoardManager {
     }
 
     public void update() {
-        Board board = getBoard();
-        for (StreamObserver<Board> observer : observers) {
-            observer.onNext(board);
-        }
+        Thread thread = new Thread(() -> {
+            Board board = getBoard();
+            for (StreamObserver<Board> observer : observers) {
+                observer.onNext(board);
+            }
+        });
+        thread.start();
     }
 
     public void setAnnouncement(int platformId, String announcement) {
