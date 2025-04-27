@@ -28,7 +28,12 @@ public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
         return new StreamObserver<>() {
             @Override
             public void onNext(ar.edu.itba.pod.grpc.board.AnnouncementMessage announcementMessage) {
-               boardManager.setAnnouncement(announcementMessage.getPlatformId(),announcementMessage.getAnnouncement());
+                try {
+                    boardManager.setAnnouncement(announcementMessage.getPlatformId(),announcementMessage.getAnnouncement());
+                }catch (Exception e){
+                    onError(e);
+                }
+
             }
 
             @Override
