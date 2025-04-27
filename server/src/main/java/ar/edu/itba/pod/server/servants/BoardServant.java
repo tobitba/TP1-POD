@@ -17,12 +17,29 @@ public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
 
     @Override
     public void snapshot(Empty request, StreamObserver<Board> responseObserver) {
-        responseObserver.onNext(Board.newBuilder().addAllPlatforms(boardManager.getBoard()).build());
+        responseObserver.onNext(boardManager.getBoard());
         responseObserver.onCompleted();
     }
 
     @Override
-    public StreamObserver<StringValue> liveBoard(StreamObserver<Board> responseObserver) {
-        return super.liveBoard(responseObserver);
+    public StreamObserver<ar.edu.itba.pod.grpc.board.AnnouncementMessage> liveBoard(StreamObserver<Board> responseObserver) {
+        responseObserver.onNext(boardManager.getBoard());
+        boardManager.addObserver(responseObserver);
+        return new StreamObserver<>() {
+            @Override
+            public void onNext(ar.edu.itba.pod.grpc.board.AnnouncementMessage announcementMessage) {
+               boardManager.setAnnouncement(announcementMessage.getPlatformId(),announcementMessage.getAnnouncement());
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                boardManager.removeObserver(responseObserver);
+            }
+
+            @Override
+            public void onCompleted() {
+                boardManager.removeObserver(responseObserver);
+            }
+        };
     }
 }

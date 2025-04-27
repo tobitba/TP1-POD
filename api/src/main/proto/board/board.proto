@@ -11,9 +11,14 @@ import "shared.proto";
 
 service BoardService {
   rpc Snapshot(google.protobuf.Empty) returns (Board);
-  rpc LiveBoard(stream google.protobuf.StringValue) returns (stream Board);
+  rpc LiveBoard(stream AnnouncementMessage) returns (stream Board);
 }
 
 message Board {
   repeated shared.PlatformMessage platforms = 1;
+}
+
+message AnnouncementMessage {
+  int32 platformId = 1;
+  string announcement = 2;
 }
