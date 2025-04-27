@@ -50,7 +50,7 @@ public class TrainStation {
     }
 
     public Platform getPlatformById(int id) {
-        if (id > platformCount.get()) {
+        if (id > platformCount.get() || id < 0) {
             throw new NoSuchElementException("There is no platform with id %d".formatted(id));
         }
         return orderedPlatforms.get(id - 1);
