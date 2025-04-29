@@ -1,6 +1,8 @@
 package ar.edu.itba.pod.server.interceptors;
 
 import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
+import ar.edu.itba.pod.server.exceptions.PlatformAlreadyRegistered;
+import ar.edu.itba.pod.server.exceptions.PlatformNotRegistered;
 import com.google.rpc.Code;
 import io.grpc.*;
 import io.grpc.protobuf.StatusProto;
@@ -41,7 +43,9 @@ public class GlobalExceptionHandlerInterceptor implements ServerInterceptor {
         private final Map<Class<? extends Throwable>, Code> errorCodesByException = Map.of(
                 NoSuchElementException.class, Code.NOT_FOUND,
                 IllegalPlatformToggle.class, Code.FAILED_PRECONDITION,
-                IllegalArgumentException.class, Code.INVALID_ARGUMENT
+                IllegalArgumentException.class, Code.INVALID_ARGUMENT,
+                PlatformAlreadyRegistered.class, Code.FAILED_PRECONDITION,
+                PlatformNotRegistered.class, Code.FAILED_PRECONDITION
         );
 
         private void handleException(RuntimeException exception, ServerCall<T, R> serverCall, Metadata headers) {

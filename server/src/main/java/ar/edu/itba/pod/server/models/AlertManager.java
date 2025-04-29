@@ -1,5 +1,7 @@
 package ar.edu.itba.pod.server.models;
 import ar.edu.itba.pod.grpc.alert.PlatformAlert;
+import ar.edu.itba.pod.server.exceptions.PlatformAlreadyRegistered;
+import ar.edu.itba.pod.server.exceptions.PlatformNotRegistered;
 import io.grpc.stub.StreamObserver;
 
 import java.util.Map;
@@ -15,17 +17,17 @@ public class AlertManager {
 
     public AlertManager(){ this.registeredPlatforms = new ConcurrentHashMap<>();}
 
-    public void registerObserver(Integer id, StreamObserver<PlatformAlert> observer) {
+    public void addObserver(Integer id, StreamObserver<PlatformAlert> observer) {
         if (registeredPlatforms.containsKey(id)){
-            return; // TODO: throw an error
+            throw new PlatformAlreadyRegistered(id);
         }
         registeredPlatforms.putIfAbsent(id, observer);
         alert(observer, AlertType.ALERT_TYPE_REGISTER, PlatformMessage.newBuilder().setId(id).build());
     }
 
-    public void unregisterObserver(Integer id) {
+    public void removeObserver(Integer id) {
         if (!registeredPlatforms.containsKey(id)){
-            return; // TODO: throw an error
+            throw new PlatformNotRegistered(id);
         }
         StreamObserver<PlatformAlert> observer = registeredPlatforms.get(id);
         alert(observer, AlertType.ALERT_TYPE_UNREGISTER, PlatformMessage.newBuilder().setId(id).build());

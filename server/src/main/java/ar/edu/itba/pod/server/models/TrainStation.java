@@ -1,10 +1,11 @@
 package ar.edu.itba.pod.server.models;
 
 import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
+import ar.edu.itba.pod.server.exceptions.PlatformNotRegistered;
+import io.grpc.stub.StreamObserver;
 import shared.Size;
 import shared.TrainMessage;
 
-import java.util.EnumMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Queue;
@@ -13,6 +14,8 @@ import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
+
+import ar.edu.itba.pod.grpc.alert.PlatformAlert;
 
 public class TrainStation {
     //TODO: revisar concurrent
@@ -52,8 +55,12 @@ public class TrainStation {
         return id;
     }
 
+    private boolean containsPlatform(int id){
+        return id <= platformCount.get() && id > 0;
+    }
+
     public Platform getPlatformById(int id) {
-        if (id > platformCount.get() || id < 0) {
+        if (!containsPlatform(id)) {
             throw new NoSuchElementException("There is no platform with id %d".formatted(id));
         }
         return orderedPlatforms.get(id - 1);
@@ -69,5 +76,19 @@ public class TrainStation {
             alertManager.alertStatus(id, platform.getSize(), platform.getIsOpen());
             return platform;
         }
+    }
+
+    public void addPlatformObserver(int id, StreamObserver<PlatformAlert> observer) {
+        if (!containsPlatform(id)) {
+            throw new NoSuchElementException("There is no platform with id %d".formatted(id));
+        }
+        alertManager.addObserver(id, observer);
+    }
+
+    public void removePlatformObserver(int id) {
+        if (!containsPlatform(id)) {
+            throw new PlatformNotRegistered(id);
+        }
+        alertManager.removeObserver(id);
     }
 }

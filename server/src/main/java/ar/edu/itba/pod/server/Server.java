@@ -35,7 +35,7 @@ public class Server {
         io.grpc.Server server = ServerBuilder.forPort(port)
                 .addService(new PlatformAdminServant(trainStation))
                 .addService(new BoardServant(boardManager))
-                .addService(new AlertServant(alertManager))
+                .addService(new AlertServant(trainStation))
                 .intercept(new GlobalExceptionHandlerInterceptor())
                 .build();
         server.start();
