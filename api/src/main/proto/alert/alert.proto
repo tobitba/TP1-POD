@@ -11,7 +11,7 @@ import "shared.proto";
 
 service AlertService {
   rpc Register(google.protobuf.Int32Value) returns (stream PlatformAlert);
-  rpc Unregister(google.protobuf.Int32Value) returns (google.protobuf.BoolValue);
+  rpc Unregister(google.protobuf.Int32Value) returns (PlatformAlert);
 }
 
 message PlatformAlert {
@@ -27,4 +27,5 @@ enum AlertType {
   ALERT_TYPE_UNLOAD = 4;
   ALERT_TYPE_LOAD = 5;
   ALERT_TYPE_NEW_MESSAGE = 6;
-    }
+  ALERT_TYPE_UNREGISTER = 7;
+}
