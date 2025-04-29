@@ -7,10 +7,14 @@ public class Messages {
 
     // PlatformAdminClient
     public static final String PLATFORM_ADDED = "\uD83D\uDE89 Platform #%d (%s) added%n";
-    public static final String TRAIN_UNLOADED= "\\uD83D\\uDE85%s (%s) unloaded %d\\uD83E\\uDDCDin \\uD83D\\uDE89 Platform #%d (%s)%n";
     public static final String PLATFORM_IDLE= "\uD83D\uDE89 Platform #%d (%s) is IDLE%n";
     public static final String PLATFORM_CLOSED = "\uD83D\uDE89 Platform #%d (%s) is CLOSED%n";
     public static final String PLATFORM_OPEN = "\uD83D\uDE89 Platform #%d (%s) is OPEN%n";
+
+    // TrainAdminClient
+    public static final String TRAIN_PROCEED = "\uD83D\uDE85%s (%s) (%d\uD83E\uDDCD) proceed to \uD83D\uDE89 Platform #%d (%s)%n";
+    public static final String TRAIN_UNLOAD= "\uD83D\uDE85%s (%s) unloaded %d\uD83E\uDDCDin \uD83D\uDE89 Platform #%d (%s)%n";
+    public static final String TRAIN_LOAD = "\uD83D\uDE85%s (%s) left \uD83D\uDE89 Platform #%d (%s) after loading %d\uD83E\uDDCD%n";
 
     // AlertClient
     public static final String ALERT_REGISTERED = "\uD83D\uDE89 Platform #%d registered for alerts%n";

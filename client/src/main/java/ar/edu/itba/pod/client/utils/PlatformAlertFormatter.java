@@ -3,6 +3,7 @@ import ar.edu.itba.pod.client.constants.Messages;
 import ar.edu.itba.pod.grpc.alert.PlatformAlert;
 import ar.edu.itba.pod.grpc.alert.AlertType;
 import shared.PlatformMessage;
+import shared.TrainMessage;
 
 public class PlatformAlertFormatter {
 
@@ -30,13 +31,22 @@ public class PlatformAlertFormatter {
                 }
             }
             case ALERT_TYPE_PROCEED: {
-                return "Not implemented";
+                TrainMessage train = platform.getTrain();
+                String platformSize = SizeMapper.toString(platform.getSize());
+                String trainSize = SizeMapper.toString(train.getSize());
+                return String.format(Messages.TRAIN_PROCEED, train.getId(), trainSize, train.getOccupancy(), id, platformSize);
             }
             case ALERT_TYPE_UNLOAD: {
-                return "Not implemented";
+                TrainMessage train = platform.getTrain();
+                String platformSize = SizeMapper.toString(platform.getSize());
+                String trainSize = SizeMapper.toString(train.getSize());
+                return String.format(Messages.TRAIN_UNLOAD, train.getId(), trainSize, train.getOccupancy(), id, platformSize);
             }
             case ALERT_TYPE_LOAD: {
-                return "Not implemented";
+                TrainMessage train = platform.getTrain();
+                String platformSize = SizeMapper.toString(platform.getSize());
+                String trainSize = SizeMapper.toString(train.getSize());
+                return String.format(Messages.TRAIN_LOAD, train.getId(), trainSize, id, platformSize, train.getOccupancy());
             }
             case ALERT_TYPE_NEW_MESSAGE: {
                 String size = SizeMapper.toString(platform.getSize());

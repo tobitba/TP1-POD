@@ -40,7 +40,7 @@ public class PlatformAdminClient extends Client {
                 if (isOpen){
                     if (platformMessage.hasTrain()){
                         final TrainMessage train = platformMessage.getTrain();
-                        System.out.printf(Messages.TRAIN_UNLOADED,
+                        System.out.printf(Messages.TRAIN_UNLOAD,
                                 train.getId(), train.getSize(), train.getOccupancy(), platformId, size);
                     }
                     else {
