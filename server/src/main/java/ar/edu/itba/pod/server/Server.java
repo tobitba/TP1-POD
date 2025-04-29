@@ -1,9 +1,11 @@
 package ar.edu.itba.pod.server;
 
 import ar.edu.itba.pod.server.interceptors.GlobalExceptionHandlerInterceptor;
+import ar.edu.itba.pod.server.models.AlertManager;
 import ar.edu.itba.pod.server.models.BoardManager;
 import ar.edu.itba.pod.server.models.Platform;
 import ar.edu.itba.pod.server.models.TrainStation;
+import ar.edu.itba.pod.server.servants.AlertServant;
 import ar.edu.itba.pod.server.servants.BoardServant;
 import ar.edu.itba.pod.server.servants.PlatformAdminServant;
 import io.grpc.ServerBuilder;
@@ -27,11 +29,13 @@ public class Server {
             platforms.put(size, new ConcurrentSkipListSet<>());
         }
         BoardManager boardManager = new BoardManager(orderedPlatforms);
-        TrainStation trainStation = new TrainStation(platforms, orderedPlatforms, boardManager);
+        AlertManager alertManager = new AlertManager();
+        TrainStation trainStation = new TrainStation(platforms, orderedPlatforms, boardManager, alertManager);
         int port = 50051;
         io.grpc.Server server = ServerBuilder.forPort(port)
                 .addService(new PlatformAdminServant(trainStation))
                 .addService(new BoardServant(boardManager))
+                .addService(new AlertServant(alertManager))
                 .intercept(new GlobalExceptionHandlerInterceptor())
                 .build();
         server.start();

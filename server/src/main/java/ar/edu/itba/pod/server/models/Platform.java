@@ -27,6 +27,14 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         return id;
     }
 
+    public Size getSize() {
+        return size;
+    }
+
+    public boolean getIsOpen() {
+        return isOpen;
+    }
+
     public void setTrain(Train train) {
         this.train = train;
     }
