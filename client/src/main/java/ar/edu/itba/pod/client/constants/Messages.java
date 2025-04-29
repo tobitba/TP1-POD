@@ -12,5 +12,11 @@ public class Messages {
     public static final String PLATFORM_CLOSED = "\uD83D\uDE89 Platform #%d (%s) is CLOSED%n";
     public static final String PLATFORM_OPEN = "\uD83D\uDE89 Platform #%d (%s) is OPEN%n";
 
+    // AlertClient
+    public static final String ALERT_REGISTERED = "\uD83D\uDE89 Platform #%d registered for alerts%n";
+    public static final String ALERT_ANNOUNCEMENT = "\uD83D\uDE89 Platform #%d (%s) \uD83D\uDCE3\n %s%n";
+    public static final String ALERT_UNREGISTERED = "\uD83D\uDE89 Platform #%d unregistered%n";
+
     public static final String UNKNOWN_ACTION = "Unknown action: %s%n";
+    public static final String UNKNOWN_ALERT = "Unknown alert %n";
 }

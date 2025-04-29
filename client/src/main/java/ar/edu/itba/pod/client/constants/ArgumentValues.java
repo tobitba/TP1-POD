@@ -6,7 +6,12 @@ public class ArgumentValues {
         throw new AssertionError("This class should not be instantiated");
     }
 
+    // PlatformAdminClient
     public static final String ADD = "add";
     public static final String STATUS = "status";
     public static final String TOGGLE = "toggle";
+
+    // AlertClient
+    public static final String REGISTER = "register";
+    public static final String UNREGISTER = "unregister";
 }
