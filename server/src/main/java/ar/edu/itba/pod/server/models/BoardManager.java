@@ -12,6 +12,7 @@ import ar.edu.itba.pod.grpc.board.Board;
 
 public class BoardManager {
     private final CopyOnWriteArrayList<Platform> platforms;
+    //TODO: check concurrency for observers list
     private final List<StreamObserver<Board>> observers = new ArrayList<>();
 
     public BoardManager(CopyOnWriteArrayList<Platform> platforms) {
@@ -19,13 +20,15 @@ public class BoardManager {
     }
 
     public void update() {
-        Thread thread = new Thread(() -> {
-            Board board = getBoard();
-            for (StreamObserver<Board> observer : observers) {
-                observer.onNext(board);
-            }
-        });
-        thread.start();
+        if(!observers.isEmpty()) {
+            Thread thread = new Thread(() -> {
+                Board board = getBoard();
+                for (StreamObserver<Board> observer : observers) {
+                    observer.onNext(board);
+                }
+            });
+            thread.start();
+        }
     }
 
     public void setAnnouncement(int platformId, String announcement) {
