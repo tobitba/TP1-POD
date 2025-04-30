@@ -30,15 +30,15 @@ public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
                 try {
                     boardManager.setAnnouncement(announcementMessage.getPlatformId(),announcementMessage.getAnnouncement());
                 }catch (Exception e){
-                    onError(e);
+                    boardManager.removeObserver(responseObserver);
+                    throw e;
                 }
 
             }
 
             @Override
             public void onError(Throwable throwable) {
-                boardManager.removeObserver(responseObserver);
-                responseObserver.onError(throwable);
+
             }
 
             @Override
