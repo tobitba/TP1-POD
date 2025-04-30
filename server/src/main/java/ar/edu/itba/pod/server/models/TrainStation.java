@@ -74,6 +74,7 @@ public class TrainStation {
             }
             platform.toggle();
             alertManager.alertStatus(id, platform.getSize(), platform.getIsOpen());
+            boardManager.update();
             return platform;
         }
     }
