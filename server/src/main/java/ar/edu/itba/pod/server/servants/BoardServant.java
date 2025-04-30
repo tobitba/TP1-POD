@@ -4,7 +4,6 @@ import ar.edu.itba.pod.grpc.board.Board;
 import ar.edu.itba.pod.grpc.board.BoardServiceGrpc;
 import ar.edu.itba.pod.server.models.BoardManager;
 import com.google.protobuf.Empty;
-import com.google.protobuf.StringValue;
 import io.grpc.stub.StreamObserver;
 
 public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
@@ -39,6 +38,7 @@ public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
             @Override
             public void onError(Throwable throwable) {
                 boardManager.removeObserver(responseObserver);
+                responseObserver.onError(throwable);
             }
 
             @Override
