@@ -25,6 +25,7 @@ public class Train implements ToMessage<TrainMessage> {
                 .setId(id)
                 .setSize(size)
                 .setOccupancy(occupancy)
+                .setHasDoubleTraction(hasDoubleTraction)
                 .build();
     }
 }
