@@ -21,7 +21,7 @@ public class TrainStation {
     //TODO: revisar concurrent
     private final Map<Size, ConcurrentSkipListSet<Platform>> platforms;
     private final CopyOnWriteArrayList<Platform> orderedPlatforms;
-    private final Queue<TrainMessage> waitingTrains = new ConcurrentLinkedQueue<>();
+    private final Queue<Train> waitingTrains = new ConcurrentLinkedQueue<>();
     private final BoardManager boardManager;
     private final AlertManager alertManager;
     //TODO: revisar si se puede cambiar por un int comun
@@ -36,6 +36,57 @@ public class TrainStation {
         this.boardManager = boardManager;
         this.alertManager = alertManager;
     }
+
+    public int requestPlatform(TrainMessage request){
+        if (isInPlatform(request.getId())){
+            return -1; // TODO: throw exception
+        }
+        // TODO: check history
+        int trainCountAhead = getTrainCountAhead(request.getId());
+        if (trainCountAhead == -1 && !isInPlatform(request.getId())) {
+            Train train = new Train(request.getId(), request.getSize(), request.getOccupancy(), request.getHasDoubleTraction());
+            waitingTrains.add(train);
+            trainCountAhead = waitingTrains.size() - 1;
+        }
+
+
+        // Si no hay trenes adelante -> asigno plataforma
+        // Si hay trenes -> devuelvo trains ahead
+        return -1;
+    }
+
+    private int getTrainCountAhead(String id){
+        int trainCount = 0;
+        for (Train train : waitingTrains) {
+            if (train.getId().equals(id)) {
+                return trainCount;
+            }
+            trainCount++;
+        }
+        return -1;
+    }
+
+    private Platform assignPlatform(Train train){
+        ConcurrentSkipListSet<Platform> platformList = platforms.get(train.getSize());
+        for (Platform platform : platformList) {
+            if (platform.getIsOpen() && platform.isIdle()){
+                return platform;
+            }
+        }
+        return null;
+    }
+
+    private boolean isInPlatform(String id){
+        for (Platform platform : orderedPlatforms) {
+            Train train = platform.getTrain();
+            if (train != null && train.getId().equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+
 
     public int addPlatform(Size size) {
         if (size == Size.SIZE_UNSPECIFIED) {

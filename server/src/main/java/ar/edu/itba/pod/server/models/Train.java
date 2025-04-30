@@ -6,11 +6,11 @@ import shared.Size;
 import shared.TrainMessage;
 
 public class Train implements ToMessage<TrainMessage> {
-    String id;
-    Size size;
-    int occupancy;
-    boolean hasDoubleTraction;
-    Platform pendingPlatform = null;
+    private String id;
+    private Size size;
+    private int occupancy;
+    private boolean hasDoubleTraction;
+    private Platform pendingPlatform = null;
 
     public Train(String id, Size size, int occupancy, boolean has_double_traction) {
         this.id = id;
@@ -26,5 +26,13 @@ public class Train implements ToMessage<TrainMessage> {
                 .setSize(size)
                 .setOccupancy(occupancy)
                 .build();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public Size getSize() {
+        return size;
     }
 }
