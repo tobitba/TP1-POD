@@ -38,7 +38,8 @@ public class BoardClient extends Client {
 
             @Override
             public void onError(Throwable throwable) {
-                throw new RuntimeException(throwable);
+               System.err.println(throwable.getMessage());
+               //TODO: ver como finalizar el cliente
             }
 
             @Override
