@@ -14,4 +14,8 @@ public class ArgumentValues {
     // AlertClient
     public static final String REGISTER = "register";
     public static final String UNREGISTER = "unregister";
+
+    //BoardClient
+    public static final String SNAPSHOT = "snapshot";
+    public static final String LIVE = "live";
 }

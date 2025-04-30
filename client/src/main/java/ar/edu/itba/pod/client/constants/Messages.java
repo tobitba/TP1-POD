@@ -21,6 +21,17 @@ public class Messages {
     public static final String ALERT_ANNOUNCEMENT = "\uD83D\uDE89 Platform #%d (%s) \uD83D\uDCE3\n %s%n";
     public static final String ALERT_UNREGISTERED = "\uD83D\uDE89 Platform #%d unregistered%n";
 
+    // BoardClient
+    public static final String BOARD_HEADER = "Platform | Size | Status";
+    public static final String BOARD_FORMAT = "%d\t| %s\t| %s %s\n";
+    public static final String SINGLE_TRAIN = "\uD83D\uDE85";
+    public static final String DOUBLE_TRAIN = "\uD83D\uDE85\uD83D\uDE85";
+    public static final String ANNOUNCEMENT = "\uD83D\uDCE3 %s";
+    public static final String IDLE = "IDLE";
+    public static final String CLOSED = "CLOSED";
+    public static final String TRAIN = "%s%s (%s)";
+    public static final String SET_ANNOUNCEMENT = "\uD83D\uDE89 Number and Announcement:";
+
     public static final String UNKNOWN_ACTION = "Unknown action: %s%n";
     public static final String UNKNOWN_ALERT = "Unknown alert %n";
 }
