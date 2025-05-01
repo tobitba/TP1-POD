@@ -5,6 +5,9 @@ import ar.edu.itba.pod.grpc.alert.AlertType;
 import shared.PlatformMessage;
 import shared.TrainMessage;
 
+import static ar.edu.itba.pod.client.constants.Messages.DOUBLE_TRAIN;
+import static ar.edu.itba.pod.client.constants.Messages.SINGLE_TRAIN;
+
 public class PlatformAlertFormatter {
 
     private PlatformAlertFormatter() {
@@ -34,19 +37,22 @@ public class PlatformAlertFormatter {
                 TrainMessage train = platform.getTrain();
                 String platformSize = SizeMapper.toString(platform.getSize());
                 String trainSize = SizeMapper.toString(train.getSize());
-                return String.format(Messages.TRAIN_PROCEED, train.getId(), trainSize, train.getOccupancy(), id, platformSize);
+                String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
+                return String.format(Messages.TRAIN_PROCEED, trainTraction, train.getId(), trainSize, train.getOccupancy(), id, platformSize);
             }
             case ALERT_TYPE_UNLOAD: {
                 TrainMessage train = platform.getTrain();
                 String platformSize = SizeMapper.toString(platform.getSize());
                 String trainSize = SizeMapper.toString(train.getSize());
-                return String.format(Messages.TRAIN_UNLOAD, train.getId(), trainSize, train.getOccupancy(), id, platformSize);
+                String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
+                return String.format(Messages.TRAIN_UNLOAD, trainTraction, train.getId(), trainSize, train.getOccupancy(), id, platformSize);
             }
             case ALERT_TYPE_LOAD: {
                 TrainMessage train = platform.getTrain();
                 String platformSize = SizeMapper.toString(platform.getSize());
                 String trainSize = SizeMapper.toString(train.getSize());
-                return String.format(Messages.TRAIN_LOAD, train.getId(), trainSize, id, platformSize, train.getOccupancy());
+                String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
+                return String.format(Messages.TRAIN_LOAD, trainTraction, train.getId(), trainSize, id, platformSize, train.getOccupancy());
             }
             case ALERT_TYPE_NEW_MESSAGE: {
                 String size = SizeMapper.toString(platform.getSize());

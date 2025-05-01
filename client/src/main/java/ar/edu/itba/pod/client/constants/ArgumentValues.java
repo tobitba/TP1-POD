@@ -18,4 +18,9 @@ public class ArgumentValues {
     //BoardClient
     public static final String SNAPSHOT = "snapshot";
     public static final String LIVE = "live";
+
+    //TrainsAdminClient
+    public static final String REQUEST = "request";
+    public static final String PROCEED = "proceed";
+    public static final String DEPART = "depart";
 }

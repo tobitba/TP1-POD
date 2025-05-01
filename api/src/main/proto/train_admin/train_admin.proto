@@ -30,9 +30,10 @@ message DepartRequest {
 
 message PlatformRequestMessage {
   int32 queue_size = 1;
-  shared.PlatformMessage platform_1 = 2;
+  shared.TrainMessage train = 2;
+  shared.PlatformMessage platform_1 = 3;
   // Si platform2 != null -> el tren hace split.
-  shared.PlatformMessage platform_2 = 3;
+  shared.PlatformMessage platform_2 = 4;
 }
 
 // Preguntar si conviene esto o si conviene usar el de platform_admin
