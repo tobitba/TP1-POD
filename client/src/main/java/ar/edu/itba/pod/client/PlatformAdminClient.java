@@ -12,6 +12,9 @@ import shared.TrainMessage;
 
 import java.util.concurrent.TimeUnit;
 
+import static ar.edu.itba.pod.client.constants.Messages.DOUBLE_TRAIN;
+import static ar.edu.itba.pod.client.constants.Messages.SINGLE_TRAIN;
+
 public class PlatformAdminClient extends Client {
 
     public static void main(String[] args) throws InterruptedException {
@@ -40,8 +43,9 @@ public class PlatformAdminClient extends Client {
                 if (isOpen){
                     if (platformMessage.hasTrain()){
                         final TrainMessage train = platformMessage.getTrain();
+                        String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
                         System.out.printf(Messages.TRAIN_UNLOAD,
-                                train.getId(), train.getSize(), train.getOccupancy(), platformId, size);
+                                trainTraction, train.getId(), train.getSize(), train.getOccupancy(), platformId, size);
                     }
                     else {
                         System.out.printf(Messages.PLATFORM_IDLE, platformId, size);
