@@ -1,0 +1,100 @@
+package ar.edu.itba.pod.client;
+
+import ar.edu.itba.pod.client.constants.Arguments;
+import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
+import ar.edu.itba.pod.client.utils.SizeMapper;
+import ar.edu.itba.pod.grpc.train.TrainAdminServiceGrpc;
+import ar.edu.itba.pod.client.constants.ArgumentValues;
+import ar.edu.itba.pod.grpc.train.ProceedRequest;
+
+import static ar.edu.itba.pod.client.constants.Messages.*;
+
+public class TrainAdminClient extends Client {
+    public static void main(String[] args) {
+        TrainAdminClient client = new TrainAdminClient();
+        TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub = TrainAdminServiceGrpc.newBlockingStub(client.getChannel());
+        String action = System.getProperty(Arguments.ACTION);
+
+        switch (action) {
+            case ArgumentValues.REQUEST -> request(stub);
+            case ArgumentValues.PROCEED -> proceed(stub);
+            case ArgumentValues.DEPART -> depart(stub);
+            default -> System.out.printf(UNKNOWN_ACTION, action);
+        }
+    }
+
+    private static PlatformRequestMessage getPlatformRequestMessage(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+        String trainId = System.getProperty(Arguments.ID);
+        String size = System.getProperty(Arguments.SIZE);
+        String traction = System.getProperty(Arguments.TRACTION);
+        String occupancy = System.getProperty(Arguments.OCCUPANCY);
+        shared.TrainMessage.Builder builder = shared.TrainMessage.newBuilder().setId(trainId);
+
+        if (size != null && occupancy != null) {
+            boolean hasDoubleTraction;
+            if (traction != null) {
+                switch (traction) {
+                    case "simple" -> hasDoubleTraction = false;
+                    case "double" -> hasDoubleTraction = true;
+                    default -> throw new IllegalArgumentException("Invalid traction: " + traction);
+                }
+            } else {
+                hasDoubleTraction = false;
+            }
+            builder.setId(trainId)
+                    .setSize(SizeMapper.fromString(size))
+                    .setOccupancy(Integer.parseInt(occupancy))
+                    .setHasDoubleTraction(hasDoubleTraction);
+
+        }
+        return stub.request(builder.build());
+    }
+
+    private static void printRequest(PlatformRequestMessage message) {
+        shared.TrainMessage train = message.getTrain();
+        String trainId = train.getId();
+        String trainSize = SizeMapper.toString(train.getSize());
+        int trainOccupancy = train.getOccupancy();
+        String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
+        if (message.hasPlatform1()) {
+            shared.PlatformMessage platform1 = message.getPlatform1();
+            int platform1Id = platform1.getId();
+            String platform1Size = SizeMapper.toString(platform1.getSize());
+            if (message.hasPlatform2()) {
+                shared.PlatformMessage platform2 = message.getPlatform2();
+                System.out.printf(TRAIN_SPLIT_AND_PROCEED,
+                        trainId, trainSize, trainOccupancy,
+                        platform1Id, platform1Size, platform2.getId(),
+                        SizeMapper.toString(platform2.getSize()));
+            } else {
+                System.out.printf(TRAIN_PROCEED,
+                        trainTraction, trainId, trainSize, trainOccupancy,
+                        platform1Id, platform1Size);
+            }
+        } else {
+            System.out.printf(TRAIN_WAITING,
+                    trainTraction, trainId, trainSize,
+                    trainOccupancy, message.getQueueSize());
+        }
+    }
+
+    public static void request(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+        PlatformRequestMessage message = getPlatformRequestMessage(stub);
+        printRequest(message);
+    }
+
+    public static void proceed(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+        int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
+        String trainId = System.getProperty(Arguments.ID);
+        shared.PlatformMessage platform = stub.proceed(ProceedRequest.newBuilder().setPlatformId(platformId).setTrainId(trainId).build());
+        String platformSize = SizeMapper.toString(platform.getSize());
+        shared.TrainMessage train = platform.getTrain();
+        String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
+        String trainSize = SizeMapper.toString(train.getSize());
+        System.out.printf(TRAIN_UNLOAD, trainTraction, train.getId(), trainSize, train.getOccupancy(), platformId, platformSize);
+    }
+
+    public static void depart(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+        //TODO: implement
+    }
+}
