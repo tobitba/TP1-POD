@@ -11,6 +11,7 @@ import io.grpc.Channel;
 import io.grpc.stub.StreamObserver;
 
 import java.util.Scanner;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static ar.edu.itba.pod.client.constants.ArgumentValues.*;
 import static ar.edu.itba.pod.client.constants.Messages.*;
@@ -29,6 +30,7 @@ public class BoardClient extends Client {
     }
 
     private static void liveBoard(Channel channel) {
+        final AtomicBoolean error = new AtomicBoolean(false);
         BoardServiceGrpc.BoardServiceStub stub = BoardServiceGrpc.newStub(channel);
         StreamObserver<Board> responseObserver = new StreamObserver<>() {
             @Override
@@ -39,19 +41,20 @@ public class BoardClient extends Client {
             @Override
             public void onError(Throwable throwable) {
                System.err.println(throwable.getMessage());
-               //TODO: ver como finalizar el cliente
+               error.set(true);
             }
 
             @Override
             public void onCompleted() {
                 //Should never happen
+                error.set(true);
                 throw new RuntimeException("Stream completed unexpectedly");
 
             }
         };
         StreamObserver<AnnouncementMessage> requestObserver = stub.liveBoard(responseObserver);
         Scanner scanner = new Scanner(System.in);
-        while (scanner.hasNext()) {
+        while (!error.get()) {
             //TODO: make stdin flush when new board prints.
             String line = scanner.nextLine();
             String[] split = line.split(" ", 2);
