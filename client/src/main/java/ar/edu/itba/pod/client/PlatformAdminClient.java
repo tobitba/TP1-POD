@@ -7,18 +7,29 @@ import ar.edu.itba.pod.client.utils.SizeMapper;
 import ar.edu.itba.pod.grpc.platform.PlatformAdminServiceGrpc;
 import ar.edu.itba.pod.grpc.platform.SizeMessage;
 import com.google.protobuf.Int32Value;
+import io.grpc.ManagedChannel;
 import shared.PlatformMessage;
 import shared.TrainMessage;
 
-import java.util.concurrent.TimeUnit;
-
 public class PlatformAdminClient extends Client {
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args){
 
         PlatformAdminClient client = new PlatformAdminClient();
 
-        PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub = PlatformAdminServiceGrpc.newBlockingStub(client.getChannel());
+        try {
+            client.run(client.getChannel());
+        }
+        catch (InterruptedException | RuntimeException e){
+            System.out.println(e.getMessage());
+        }
+
+        client.shutdown();
+    }
+
+    @Override
+    public void run(ManagedChannel channel) throws InterruptedException {
+        PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub = PlatformAdminServiceGrpc.newBlockingStub(channel);
 
         final String action = System.getProperty(Arguments.ACTION);
 
@@ -68,8 +79,5 @@ public class PlatformAdminClient extends Client {
             default:
                 System.out.printf(Messages.UNKNOWN_ACTION, action);
         }
-
-        client.getChannel().shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
-
     }
 }

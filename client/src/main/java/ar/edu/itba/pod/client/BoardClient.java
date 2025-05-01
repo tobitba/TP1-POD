@@ -8,6 +8,7 @@ import ar.edu.itba.pod.grpc.board.Board;
 import ar.edu.itba.pod.grpc.board.AnnouncementMessage;
 import com.google.protobuf.Empty;
 import io.grpc.Channel;
+import io.grpc.ManagedChannel;
 import io.grpc.stub.StreamObserver;
 
 import java.util.Scanner;
@@ -20,13 +21,25 @@ public class BoardClient extends Client {
 
     public static void main(String[] args) {
         BoardClient client = new BoardClient();
-        String action = System.getProperty(Arguments.ACTION);
-        switch (action) {
-            case SNAPSHOT -> snapshot(client.getChannel());
-            case LIVE -> liveBoard(client.getChannel());
-            default -> System.out.printf(Messages.UNKNOWN_ACTION, action);
+
+        try {
+            client.run(client.getChannel());
+        }
+        catch (RuntimeException e){
+            System.out.println(e.getMessage());
         }
 
+        client.shutdown();
+    }
+
+    @Override
+    public void run(ManagedChannel channel){
+        String action = System.getProperty(Arguments.ACTION);
+        switch (action) {
+            case SNAPSHOT -> snapshot(channel);
+            case LIVE -> liveBoard(channel);
+            default -> System.out.printf(Messages.UNKNOWN_ACTION, action);
+        }
     }
 
     private static void liveBoard(Channel channel) {
@@ -49,7 +62,6 @@ public class BoardClient extends Client {
                 //Should never happen
                 error.set(true);
                 throw new RuntimeException("Stream completed unexpectedly");
-
             }
         };
         StreamObserver<AnnouncementMessage> requestObserver = stub.liveBoard(responseObserver);
