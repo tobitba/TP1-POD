@@ -25,7 +25,7 @@ public class TrainStation {
     private final BoardManager boardManager;
     private final AlertManager alertManager;
     //TODO: revisar si se puede cambiar por un int comun
-    private final AtomicInteger platformCount = new AtomicInteger(0);
+    private int platformCount = 0;
     private final ReentrantLock writeOrderedPlatformsLock = new ReentrantLock();
     private final static int PLATFORM_COUNT_INCREMENT = 1;
 
@@ -96,7 +96,8 @@ public class TrainStation {
         Platform platform;
         writeOrderedPlatformsLock.lock();
         try {
-            id = platformCount.addAndGet(PLATFORM_COUNT_INCREMENT);
+            ++platformCount;
+            id = platformCount;
             platform = new Platform(id, size);
             orderedPlatforms.add(platform);
         } finally {
@@ -106,8 +107,8 @@ public class TrainStation {
         return id;
     }
 
-    private boolean containsPlatform(int id){
-        return id <= platformCount.get() && id > 0;
+    private boolean containsPlatform(int id) {
+        return id <= platformCount && id > 0;
     }
 
     public Platform getPlatformById(int id) {
