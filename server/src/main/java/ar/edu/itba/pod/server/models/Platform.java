@@ -2,7 +2,6 @@ package ar.edu.itba.pod.server.models;
 
 import ar.edu.itba.pod.server.interfaces.ToMessage;
 import shared.PlatformMessage;
-import shared.Shared;
 import shared.Size;
 
 public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage> {
@@ -15,7 +14,7 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
     public Platform(int id, Size size) {
         this.id = id;
         this.size = size;
-        isOpen = true; // Asumo que se crea abierto y libre.
+        isOpen = true;
     }
 
     @Override
@@ -43,11 +42,11 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         this.train = train;
     }
 
-    public void setAnnouncement(String announcement){
+    public void setAnnouncement(String announcement) {
         this.announcement = announcement;
     }
 
-    public String getAnnouncement(){
+    public String getAnnouncement() {
         return announcement;
     }
 
@@ -66,7 +65,7 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
                 .setSize(size)
                 .setIsOpen(isOpen)
                 .setAnnouncement(announcement);
-        if( train != null){
+        if (train != null) {
             builder.setTrain(train.toMessage());
         }
         return builder.build();

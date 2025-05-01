@@ -1,5 +1,6 @@
 package ar.edu.itba.pod.server.models;
 
+import ar.edu.itba.pod.grpc.alert.PlatformAlert;
 import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
 import ar.edu.itba.pod.server.exceptions.PlatformNotRegistered;
 import io.grpc.stub.StreamObserver;
@@ -15,8 +16,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
-import ar.edu.itba.pod.grpc.alert.PlatformAlert;
-
 public class TrainStation {
     //TODO: revisar concurrent
     private final Map<Size, ConcurrentSkipListSet<Platform>> platforms;
@@ -29,16 +28,20 @@ public class TrainStation {
     private final ReentrantLock writeOrderedPlatformsLock = new ReentrantLock();
     private final static int PLATFORM_COUNT_INCREMENT = 1;
 
-    public TrainStation(Map<Size, ConcurrentSkipListSet<Platform>> platforms, final CopyOnWriteArrayList<Platform> orderedPlatforms,
-                        BoardManager boardManager, AlertManager alertManager) {
+    public TrainStation(
+            Map<Size, ConcurrentSkipListSet<Platform>> platforms,
+            final CopyOnWriteArrayList<Platform> orderedPlatforms,
+            BoardManager boardManager,
+            AlertManager alertManager
+    ) {
         this.platforms = platforms;
         this.orderedPlatforms = orderedPlatforms;
         this.boardManager = boardManager;
         this.alertManager = alertManager;
     }
 
-    public int requestPlatform(TrainMessage request){
-        if (isInPlatform(request.getId())){
+    public int requestPlatform(TrainMessage request) {
+        if (isInPlatform(request.getId())) {
             return -1; // TODO: throw exception
         }
         // TODO: check history
@@ -55,7 +58,7 @@ public class TrainStation {
         return -1;
     }
 
-    private int getTrainCountAhead(String id){
+    private int getTrainCountAhead(String id) {
         int trainCount = 0;
         for (Train train : waitingTrains) {
             if (train.getId().equals(id)) {
@@ -66,17 +69,17 @@ public class TrainStation {
         return -1;
     }
 
-    private Platform assignPlatform(Train train){
+    private Platform assignPlatform(Train train) {
         ConcurrentSkipListSet<Platform> platformList = platforms.get(train.getSize());
         for (Platform platform : platformList) {
-            if (platform.getIsOpen() && platform.isIdle()){
+            if (platform.getIsOpen() && platform.isIdle()) {
                 return platform;
             }
         }
         return null;
     }
 
-    private boolean isInPlatform(String id){
+    private boolean isInPlatform(String id) {
         for (Platform platform : orderedPlatforms) {
             Train train = platform.getTrain();
             if (train != null && train.getId().equals(id)) {
@@ -85,8 +88,6 @@ public class TrainStation {
         }
         return false;
     }
-
-
 
     public int addPlatform(Size size) {
         if (size == Size.SIZE_UNSPECIFIED) {
