@@ -29,45 +29,45 @@ public class AlertClient extends Client {
 
     @Override
     public void run(ManagedChannel channel) throws InterruptedException, RuntimeException{
-
-        AlertServiceGrpc.AlertServiceBlockingStub stub = AlertServiceGrpc.newBlockingStub(channel);
-        AlertServiceGrpc.AlertServiceStub asyncStub = AlertServiceGrpc.newStub(channel);
-
         final String action = System.getProperty(Arguments.ACTION);
 
         final int platform = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
 
         switch (action){
-            case ArgumentValues.REGISTER: {
-                CountDownLatch latch = new CountDownLatch(1);
-                StreamObserver<PlatformAlert> streamObserver = new StreamObserver<>() {
-                    @Override
-                    public void onNext(PlatformAlert notification) {
-                        System.out.println(PlatformAlertFormatter.format(notification));
-                    }
-
-                    @Override
-                    public void onError(Throwable throwable) {
-                        System.out.println(throwable.getMessage());
-                        latch.countDown();
-                    }
-
-                    @Override
-                    public void onCompleted() {
-                        latch.countDown();
-                    }
-                };
-                asyncStub.register(Int32Value.of(platform), streamObserver);
-                latch.await();
-                break;
-            }
-            case ArgumentValues.UNREGISTER: {
-                PlatformAlert platformAlert = stub.unregister(Int32Value.of(platform));
-                System.out.println(PlatformAlertFormatter.format(platformAlert));
-                break;
-            }
-            default:
-                System.out.printf(Messages.UNKNOWN_ACTION, action);
+            case ArgumentValues.REGISTER -> register(channel, platform);
+            case ArgumentValues.UNREGISTER -> unregister(channel, platform);
+            default -> System.out.printf(Messages.UNKNOWN_ACTION, action);
         }
+    }
+
+    public static void register(ManagedChannel channel, int platform) throws InterruptedException{
+        AlertServiceGrpc.AlertServiceStub asyncStub = AlertServiceGrpc.newStub(channel);
+
+        CountDownLatch latch = new CountDownLatch(1);
+        StreamObserver<PlatformAlert> streamObserver = new StreamObserver<>() {
+            @Override
+            public void onNext(PlatformAlert notification) {
+                System.out.println(PlatformAlertFormatter.format(notification));
+            }
+
+            @Override
+            public void onError(Throwable throwable) {
+                System.out.println(throwable.getMessage());
+                latch.countDown();
+            }
+
+            @Override
+            public void onCompleted() {
+                latch.countDown();
+            }
+        };
+        asyncStub.register(Int32Value.of(platform), streamObserver);
+        latch.await();
+    }
+
+    public static void unregister(ManagedChannel channel, int platform){
+        AlertServiceGrpc.AlertServiceBlockingStub stub = AlertServiceGrpc.newBlockingStub(channel);
+        PlatformAlert platformAlert = stub.unregister(Int32Value.of(platform));
+        System.out.println(PlatformAlertFormatter.format(platformAlert));
     }
 }
