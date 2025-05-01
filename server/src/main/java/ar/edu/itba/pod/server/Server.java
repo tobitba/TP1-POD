@@ -8,6 +8,7 @@ import ar.edu.itba.pod.server.models.TrainStation;
 import ar.edu.itba.pod.server.servants.AlertServant;
 import ar.edu.itba.pod.server.servants.BoardServant;
 import ar.edu.itba.pod.server.servants.PlatformAdminServant;
+import ar.edu.itba.pod.server.servants.ReportsServant;
 import io.grpc.ServerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,7 @@ public class Server {
                 .addService(new PlatformAdminServant(trainStation))
                 .addService(new BoardServant(boardManager))
                 .addService(new AlertServant(trainStation))
+                .addService(new ReportsServant(trainStation))
                 .intercept(new GlobalExceptionHandlerInterceptor())
                 .build();
         server.start();

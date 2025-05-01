@@ -37,6 +37,11 @@ public class TrainStation {
         this.alertManager = alertManager;
     }
 
+    public Queue<TrainMessage> getWaitingTrains() {
+        // TODO: implement lock
+        return waitingTrains;
+    }
+
     public int addPlatform(Size size) {
         if (size == Size.SIZE_UNSPECIFIED) {
             throw new IllegalArgumentException("Size must be specified");
