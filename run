@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 if [ -z "$1" ] || [ -z "$2" ]; then
   echo "Usage: $0 <client|server> <script-name> [additional arguments...]"
@@ -11,15 +11,15 @@ shift 2 # Shift arguments so that $@ contains only additional arguments
 
 dir="$module/target"
 target="tpe1-g10-$module-0.0.1"
+archive="$dir/$target-bin.tar.gz"
 
-# If target is uncompressed, run inner script in-place (`exec` replaces this process).
-if [ -d "$dir/$target" ]; then
+# If target directory exists and is newer than the archive, run inner script in-place.
+if [ -d "$dir/$target" ] && [ "$dir/$target" -nt "$archive" ]; then
   cd "$dir/$target" || exit 1
   exec "./$run_script" "$@"
 fi
 
 # Else check if tar is present.
-archive="$dir/$target-bin.tar.gz"
 if [ -f "$archive" ]; then
   echo "Extracting $archive..."
   tar -pxzf "$archive" -C "$dir"
@@ -27,6 +27,6 @@ if [ -f "$archive" ]; then
   cd "$dir/$target" || exit 1
   exec "./$run_script" "$@"
 else
-  echo "Error: missing $archive. You probably need to run \`mvn clean package\`"
+  echo "Error: missing $archive. You probably need to run \`mvn package\`"
   exit 1
 fi
