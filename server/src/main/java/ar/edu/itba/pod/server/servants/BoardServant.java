@@ -38,7 +38,7 @@ public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
 
             @Override
             public void onError(Throwable throwable) {
-
+                boardManager.removeObserver(responseObserver);
             }
 
             @Override
