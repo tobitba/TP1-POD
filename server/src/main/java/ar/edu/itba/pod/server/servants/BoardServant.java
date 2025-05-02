@@ -4,7 +4,6 @@ import ar.edu.itba.pod.grpc.board.Board;
 import ar.edu.itba.pod.grpc.board.BoardServiceGrpc;
 import ar.edu.itba.pod.server.models.BoardManager;
 import com.google.protobuf.Empty;
-import com.google.protobuf.StringValue;
 import io.grpc.stub.StreamObserver;
 
 public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
@@ -31,7 +30,8 @@ public class BoardServant extends BoardServiceGrpc.BoardServiceImplBase {
                 try {
                     boardManager.setAnnouncement(announcementMessage.getPlatformId(),announcementMessage.getAnnouncement());
                 }catch (Exception e){
-                    onError(e);
+                    boardManager.removeObserver(responseObserver);
+                    throw e;
                 }
 
             }

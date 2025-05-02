@@ -14,4 +14,17 @@ public class ArgumentValues {
     // AlertClient
     public static final String REGISTER = "register";
     public static final String UNREGISTER = "unregister";
+
+    // BoardClient
+    public static final String SNAPSHOT = "snapshot";
+    public static final String LIVE = "live";
+
+    // TrainsAdminClient
+    public static final String REQUEST = "request";
+    public static final String PROCEED = "proceed";
+    public static final String DEPART = "depart";
+
+    // ReportsClient
+    public static final String WAITING = "waiting";
+    public static final String LEFT = "left";
 }

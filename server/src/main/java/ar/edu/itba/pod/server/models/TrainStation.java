@@ -161,6 +161,11 @@ public class TrainStation {
         return platforms.add(size);
     }
 
+    public Queue<Train> getWaitingTrains() {
+        // TODO: implement lock
+        return waitingTrains;
+    }
+
     public Platform getPlatformById(int id) {
         return platforms.getById(id);
     }
@@ -173,6 +178,7 @@ public class TrainStation {
             }
             platform.toggle();
             alertManager.alertStatus(id, platform.getSize(), platform.isOpen());
+            boardManager.update();
             return platform;
         }
     }

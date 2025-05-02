@@ -16,11 +16,11 @@ public class Train implements ToMessage<TrainMessage> {
     private boolean hasSplit = false;
     private boolean readyToLeave = true;
 
-    public Train(String id, Size size, int occupancy, boolean has_double_traction) {
+    public Train(String id, Size size, int occupancy, boolean hasDoubleTraction) {
         this.id = id;
         this.size = size;
         this.occupancy = occupancy;
-        this.doubleTraction = has_double_traction;
+        this.doubleTraction = hasDoubleTraction;
     }
 
     @Override
@@ -29,6 +29,7 @@ public class Train implements ToMessage<TrainMessage> {
                 .setId(id)
                 .setSize(size)
                 .setOccupancy(occupancy)
+                .setHasDoubleTraction(doubleTraction)
                 .build();
     }
 

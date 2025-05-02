@@ -34,6 +34,16 @@ public class GlobalExceptionHandlerInterceptor implements ServerInterceptor {
             this.headers = headers;
         }
 
+
+        @Override
+        public void onMessage(T message) {
+            try {
+                super.onMessage(message);
+            } catch (RuntimeException ex) {
+                handleException(ex, delegate, headers);
+            }
+        }
+
         @Override
         public void onHalfClose() {
             try {
