@@ -1,8 +1,7 @@
 package ar.edu.itba.pod.server.models;
 
 import ar.edu.itba.pod.grpc.alert.PlatformAlert;
-import ar.edu.itba.pod.server.exceptions.IllegalPlatformToggle;
-import ar.edu.itba.pod.server.exceptions.PlatformNotRegistered;
+import ar.edu.itba.pod.server.exceptions.*;
 import io.grpc.stub.StreamObserver;
 import shared.Size;
 import shared.TrainMessage;
@@ -123,7 +122,7 @@ public class TrainStation {
         Platform platform = getPlatformById(id);
         synchronized (platform) {
             if (!platform.isIdle()) {
-                throw new IllegalPlatformToggle(id);
+                throw new PlatformNotIdle(id);
             }
             platform.toggle();
             alertManager.alertStatus(id, platform.getSize(), platform.getIsOpen());
