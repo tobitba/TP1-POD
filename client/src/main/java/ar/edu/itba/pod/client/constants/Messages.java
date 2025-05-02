@@ -34,6 +34,11 @@ public class Messages {
     public static final String TRAIN = "%s%s (%s)";
     public static final String SET_ANNOUNCEMENT = "\uD83D\uDE89 Number and Announcement:";
 
+    // ReportsClient
+    public static final String WAITING_TRAIN = "%s (%s) (%d\uD83E\uDDCD)";
+
+    // Errors
     public static final String UNKNOWN_ACTION = "Unknown action: %s%n";
     public static final String UNKNOWN_ALERT = "Unknown alert %n";
+    public static final String FILE_WRITER_ERROR = "Error while creating or writing to file %s: %s %n";
 }

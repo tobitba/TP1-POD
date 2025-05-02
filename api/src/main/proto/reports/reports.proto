@@ -4,6 +4,7 @@ package reports;
 
 option java_package = "ar.edu.itba.pod.grpc.reports";
 option java_multiple_files = true;
+
 import "google/protobuf/wrappers.proto";
 import "google/protobuf/empty.proto";
 import "shared.proto";
