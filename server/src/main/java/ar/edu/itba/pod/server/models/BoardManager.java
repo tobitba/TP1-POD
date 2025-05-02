@@ -14,8 +14,9 @@ public class BoardManager {
     private final CopyOnWriteArrayList<Platform> platforms;
     private final List<StreamObserver<Board>> observers = new ArrayList<>();
 
-    public BoardManager(CopyOnWriteArrayList<Platform> platforms) {
-        this.platforms = platforms;
+//    public BoardManager(CopyOnWriteArrayList<Platform> platforms) {
+    public BoardManager() {
+        this.platforms = null;
     }
 
     public void update() {

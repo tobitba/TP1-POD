@@ -11,10 +11,9 @@ import "shared.proto";
 
 service TrainAdminService {
   rpc Request(shared.TrainMessage) returns (PlatformRequestMessage);
-  // Preguntar si esto tiene sentido.
-//  rpc Consult(google.protobuf.StringValue) returns (PlatformRequestMessage);
   rpc Proceed(ProceedRequest) returns (shared.PlatformMessage);
-  rpc Depart(DepartRequest) returns (shared.PlatformMessage);
+  // The return for depart is wrong in case of split trains.
+  rpc Depart(DepartRequest) returns (DepartResponse);
 }
 
 message ProceedRequest {
@@ -28,16 +27,15 @@ message DepartRequest {
   int32 occupancy = 3;
 }
 
-message PlatformRequestMessage {
-  int32 queue_size = 1;
-  shared.PlatformMessage platform_1 = 2;
-  // Si platform2 != null -> el tren hace split.
-  shared.PlatformMessage platform_2 = 3;
+message DepartResponse {
+  shared.PlatformMessage platform = 1;
+  optional bool split = 2;
 }
 
-// Preguntar si conviene esto o si conviene usar el de platform_admin
-// y settear todos los datos correctamente aunque no se vayan a usar.
-//message PlatformMessage {
-//  int32 id = 1;
-//  shared.Size size = 2;
-//}
+message PlatformRequestMessage {
+  int32 queue_size = 1;
+  shared.TrainMessage train = 2;
+  shared.PlatformMessage platform_1 = 3;
+  // If platform2 != null -> then train should split.
+  shared.PlatformMessage platform_2 = 4;
+}

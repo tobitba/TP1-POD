@@ -1,12 +1,9 @@
 package ar.edu.itba.pod.server.servants;
 
-import ar.edu.itba.pod.grpc.train.DepartRequest;
-import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
-import ar.edu.itba.pod.grpc.train.ProceedRequest;
+import ar.edu.itba.pod.grpc.train.*;
 import ar.edu.itba.pod.grpc.train.TrainAdminServiceGrpc;
-import ar.edu.itba.pod.grpc.platform.SizeMessage;
+import ar.edu.itba.pod.server.models.Platform;
 import ar.edu.itba.pod.server.models.TrainStation;
-import com.google.protobuf.Int32Value;
 import io.grpc.stub.StreamObserver;
 import shared.PlatformMessage;
 import shared.TrainMessage;
@@ -21,17 +18,25 @@ public class TrainAdminServant extends TrainAdminServiceGrpc.TrainAdminServiceIm
 
     @Override
     public void request(TrainMessage request, StreamObserver<PlatformRequestMessage> responseObserver) {
-        trainStation.requestPlatform(request);
-        super.request(request, responseObserver);
+        responseObserver.onNext(trainStation.requestPlatform(request));
+        responseObserver.onCompleted();
     }
 
     @Override
     public void proceed(ProceedRequest request, StreamObserver<PlatformMessage> responseObserver) {
-        super.proceed(request, responseObserver);
+        Platform assignedPlatform = trainStation.assignPlatform(request.getTrainId(), request.getPlatformId());
+        responseObserver.onNext(assignedPlatform.toMessage());
+        responseObserver.onCompleted();
     }
 
     @Override
-    public void depart(DepartRequest request, StreamObserver<PlatformMessage> responseObserver) {
-        super.depart(request, responseObserver);
+    public void depart(DepartRequest request, StreamObserver<DepartResponse> responseObserver) {
+        DepartResponse res = trainStation.loadPassengersAndLeave(
+                request.getPlatformId(),
+                request.getTrainId(),
+                request.getOccupancy()
+        );
+        responseObserver.onNext(res);
+        responseObserver.onCompleted();
     }
 }

@@ -21,7 +21,8 @@ message PlatformMessage {
 
 message TrainMessage {
   string id = 1;
-  Size size = 2;
-  int32 occupancy = 3;
-  bool has_double_traction = 4;
+  optional Size size = 2;
+  optional int32 occupancy = 3;
+  // TODO: Rename to `double_traction`
+  optional bool has_double_traction = 4;
 }

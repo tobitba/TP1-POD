@@ -30,7 +30,7 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         return size;
     }
 
-    public boolean getIsOpen() {
+    public boolean isOpen() {
         return isOpen;
     }
 

@@ -8,6 +8,7 @@ import ar.edu.itba.pod.server.models.TrainStation;
 import ar.edu.itba.pod.server.servants.AlertServant;
 import ar.edu.itba.pod.server.servants.BoardServant;
 import ar.edu.itba.pod.server.servants.PlatformAdminServant;
+import ar.edu.itba.pod.server.servants.TrainAdminServant;
 import io.grpc.ServerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,17 +24,13 @@ public class Server {
 
     public static void main(String[] args) throws InterruptedException, IOException {
         logger.info(" Server Starting ...");
-        final CopyOnWriteArrayList<Platform> orderedPlatforms = new CopyOnWriteArrayList<>();
-        final Map<shared.Size, ConcurrentSkipListSet<Platform>> platforms = new EnumMap<>(shared.Size.class);
-        for (shared.Size size : shared.Size.values()) {
-            platforms.put(size, new ConcurrentSkipListSet<>());
-        }
-        BoardManager boardManager = new BoardManager(orderedPlatforms);
+        BoardManager boardManager = new BoardManager();
         AlertManager alertManager = new AlertManager();
-        TrainStation trainStation = new TrainStation(platforms, orderedPlatforms, boardManager, alertManager);
+        TrainStation trainStation = new TrainStation(boardManager, alertManager);
         int port = 50051;
         io.grpc.Server server = ServerBuilder.forPort(port)
                 .addService(new PlatformAdminServant(trainStation))
+                .addService(new TrainAdminServant(trainStation))
                 .addService(new BoardServant(boardManager))
                 .addService(new AlertServant(trainStation))
                 .intercept(new GlobalExceptionHandlerInterceptor())
