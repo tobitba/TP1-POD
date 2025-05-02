@@ -24,8 +24,7 @@ public class BoardClient extends Client {
 
         try {
             client.run(client.getChannel());
-        }
-        catch (RuntimeException e){
+        } catch (RuntimeException e) {
             System.out.println(e.getMessage());
         }
 
@@ -33,7 +32,7 @@ public class BoardClient extends Client {
     }
 
     @Override
-    public void run(ManagedChannel channel){
+    public void run(ManagedChannel channel) {
         String action = System.getProperty(Arguments.ACTION);
         switch (action) {
             case SNAPSHOT -> snapshot(channel);
@@ -48,13 +47,13 @@ public class BoardClient extends Client {
         StreamObserver<Board> responseObserver = new StreamObserver<>() {
             @Override
             public void onNext(Board board) {
-                printBoard(board, true);
+                printLiveBoard(board);
             }
 
             @Override
             public void onError(Throwable throwable) {
-               System.err.println(throwable.getMessage());
-               error.set(true);
+                error.set(true);
+                throw new RuntimeException(throwable);
             }
 
             @Override
@@ -83,14 +82,18 @@ public class BoardClient extends Client {
 
     private void printBoard(Board board, boolean printAnnouncements) {
         System.out.println(BOARD_HEADER);
-        board.getPlatformsList().forEach(platform -> {
-                    System.out.printf(BOARD_FORMAT,
-                            platform.getId(),
-                            SizeMapper.toString(platform.getSize()),
-                            platformStatus(platform),
-                            getFormattedAnnouncement(printAnnouncements, platform));
-                }
+        board.getPlatformsList().forEach(platform -> System.out.printf(BOARD_FORMAT,
+                platform.getId(),
+                SizeMapper.toString(platform.getSize()),
+                platformStatus(platform),
+                getFormattedAnnouncement(printAnnouncements, platform))
         );
+    }
+
+    private void printLiveBoard(Board board) {
+        System.out.println(LIVE_BOARD);
+        printBoard(board, true);
+        System.out.println(END_LIVE_BOARD);
         System.out.print(SET_ANNOUNCEMENT);
     }
 
@@ -107,8 +110,8 @@ public class BoardClient extends Client {
     }
 
     private String getFormattedAnnouncement(boolean printAnnouncements, shared.PlatformMessage platform) {
-        String announcement = platform.getAnnouncement();
-        if (printAnnouncements && !announcement.isEmpty()) {
+        String announcement;
+        if (printAnnouncements && !(announcement = platform.getAnnouncement()).isEmpty()) {
             return ANNOUNCEMENT.formatted(announcement);
         }
         return "";

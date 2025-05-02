@@ -24,8 +24,10 @@ public class Messages {
     public static final String ALERT_UNREGISTERED = "\uD83D\uDE89 Platform #%d unregistered%n";
 
     // BoardClient
+    public static final String LIVE_BOARD = "\n### LIVE BOARD ###";
+    public static final String END_LIVE_BOARD = "###";
     public static final String BOARD_HEADER = "Platform | Size | Status";
-    public static final String BOARD_FORMAT = "%d\t| %s\t| %s %s\n";
+    public static final String BOARD_FORMAT = "%-9d| %-5s| %s %s\n";
     public static final String SINGLE_TRAIN = "\uD83D\uDE85";
     public static final String DOUBLE_TRAIN = "\uD83D\uDE85\uD83D\uDE85";
     public static final String ANNOUNCEMENT = "\uD83D\uDCE3 %s";
