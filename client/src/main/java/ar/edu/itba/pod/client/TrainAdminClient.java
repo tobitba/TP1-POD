@@ -38,7 +38,7 @@ public class TrainAdminClient extends Client {
         }
     }
 
-    private static PlatformRequestMessage getPlatformRequestMessage(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+    private PlatformRequestMessage getPlatformRequestMessage(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
         String trainId = System.getProperty(Arguments.ID);
         String size = System.getProperty(Arguments.SIZE);
         String traction = System.getProperty(Arguments.TRACTION);
@@ -65,7 +65,7 @@ public class TrainAdminClient extends Client {
         return stub.request(builder.build());
     }
 
-    private static void printRequest(PlatformRequestMessage message) {
+    private void printRequest(PlatformRequestMessage message) {
         shared.TrainMessage train = message.getTrain();
         String trainId = train.getId();
         String trainSize = SizeMapper.toString(train.getSize());
@@ -93,12 +93,12 @@ public class TrainAdminClient extends Client {
         }
     }
 
-    public static void request(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+    private void request(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
         PlatformRequestMessage message = getPlatformRequestMessage(stub);
         printRequest(message);
     }
 
-    public static void proceed(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+    private void proceed(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
         int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
         String trainId = System.getProperty(Arguments.ID);
         shared.PlatformMessage platform = stub.proceed(ProceedRequest.newBuilder().setPlatformId(platformId).setTrainId(trainId).build());
@@ -109,7 +109,7 @@ public class TrainAdminClient extends Client {
         System.out.printf(TRAIN_UNLOAD, trainTraction, train.getId(), trainSize, train.getOccupancy(), platformId, platformSize);
     }
 
-    public static void depart(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
+    private void depart(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
         //TODO: implement
     }
 }

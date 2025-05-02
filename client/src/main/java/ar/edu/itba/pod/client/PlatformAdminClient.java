@@ -45,7 +45,7 @@ public class PlatformAdminClient extends Client {
         }
     }
 
-    private static void add(PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub){
+    private void add(PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub){
         final String size = System.getProperty(Arguments.SIZE);
         final SizeMessage sizeTypeMessage = SizeMessage.newBuilder()
                 .setSize(SizeMapper.fromString(size))
@@ -54,7 +54,7 @@ public class PlatformAdminClient extends Client {
         System.out.printf(Messages.PLATFORM_ADDED, response.getValue(), size);
     }
 
-    private static void status(PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub){
+    private void status(PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub){
         final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
         final PlatformMessage platformMessage = stub.status(Int32Value.of(platformId));
         final boolean isOpen = platformMessage.getIsOpen();
@@ -75,7 +75,7 @@ public class PlatformAdminClient extends Client {
         }
     }
 
-    private static void toggle(PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub){
+    private void toggle(PlatformAdminServiceGrpc.PlatformAdminServiceBlockingStub stub){
         final int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
         final PlatformMessage platformMessage = stub.toggle(Int32Value.of(platformId));
         final boolean isOpen = platformMessage.getIsOpen();

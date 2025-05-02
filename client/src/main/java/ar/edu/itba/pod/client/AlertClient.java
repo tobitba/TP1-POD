@@ -40,7 +40,7 @@ public class AlertClient extends Client {
         }
     }
 
-    public static void register(ManagedChannel channel, int platform) throws InterruptedException{
+    private void register(ManagedChannel channel, int platform) throws InterruptedException{
         AlertServiceGrpc.AlertServiceStub asyncStub = AlertServiceGrpc.newStub(channel);
 
         CountDownLatch latch = new CountDownLatch(1);
@@ -65,7 +65,7 @@ public class AlertClient extends Client {
         latch.await();
     }
 
-    public static void unregister(ManagedChannel channel, int platform){
+    private void unregister(ManagedChannel channel, int platform){
         AlertServiceGrpc.AlertServiceBlockingStub stub = AlertServiceGrpc.newBlockingStub(channel);
         PlatformAlert platformAlert = stub.unregister(Int32Value.of(platform));
         System.out.println(PlatformAlertFormatter.format(platformAlert));

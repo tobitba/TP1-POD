@@ -42,7 +42,7 @@ public class BoardClient extends Client {
         }
     }
 
-    private static void liveBoard(Channel channel) {
+    private void liveBoard(Channel channel) {
         final AtomicBoolean error = new AtomicBoolean(false);
         BoardServiceGrpc.BoardServiceStub stub = BoardServiceGrpc.newStub(channel);
         StreamObserver<Board> responseObserver = new StreamObserver<>() {
@@ -74,14 +74,14 @@ public class BoardClient extends Client {
         }
     }
 
-    private static void snapshot(Channel channel) {
+    private void snapshot(Channel channel) {
         BoardServiceGrpc.BoardServiceBlockingStub stub = BoardServiceGrpc.newBlockingStub(channel);
         Board board = stub.snapshot(Empty.getDefaultInstance());
         printBoard(board, false);
     }
 
 
-    private static void printBoard(Board board, boolean printAnnouncements) {
+    private void printBoard(Board board, boolean printAnnouncements) {
         System.out.println(BOARD_HEADER);
         board.getPlatformsList().forEach(platform -> {
                     System.out.printf(BOARD_FORMAT,
@@ -94,19 +94,19 @@ public class BoardClient extends Client {
         System.out.print(SET_ANNOUNCEMENT);
     }
 
-    private static String platformStatus(shared.PlatformMessage platform) {
+    private String platformStatus(shared.PlatformMessage platform) {
         if (platform.getIsOpen()) {
             return platform.hasTrain() ? getFormattedTrain(platform.getTrain()) : IDLE;
         }
         return CLOSED;
     }
 
-    private static String getFormattedTrain(shared.TrainMessage train) {
+    private String getFormattedTrain(shared.TrainMessage train) {
         String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
         return TRAIN.formatted(trainTraction, train.getId(), SizeMapper.toString(train.getSize()));
     }
 
-    private static String getFormattedAnnouncement(boolean printAnnouncements, shared.PlatformMessage platform) {
+    private String getFormattedAnnouncement(boolean printAnnouncements, shared.PlatformMessage platform) {
         String announcement = platform.getAnnouncement();
         if (printAnnouncements && !announcement.isEmpty()) {
             return ANNOUNCEMENT.formatted(announcement);
