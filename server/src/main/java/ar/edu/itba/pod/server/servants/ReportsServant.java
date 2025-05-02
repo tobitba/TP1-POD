@@ -41,11 +41,13 @@ public class ReportsServant extends ReportServiceGrpc.ReportServiceImplBase {
         }
 
         responseObserver.onNext(builder.build());
+        responseObserver.onCompleted();
     }
 
     @Override
     public void history(Int32Value request, StreamObserver<HistoryResponse> responseObserver){
         // TODO: implement
         responseObserver.onNext(HistoryResponse.newBuilder().build());
+        responseObserver.onCompleted();
     }
 }
