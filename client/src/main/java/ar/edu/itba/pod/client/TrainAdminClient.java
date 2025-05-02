@@ -110,6 +110,10 @@ public class TrainAdminClient extends Client {
     }
 
     private void depart(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
-        //TODO: implement
+        String trainId = System.getProperty(Arguments.ID);
+        int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
+        int occupancy = Integer.parseInt(System.getProperty(Arguments.OCCUPANCY));
+        stub.depart(ar.edu.itba.pod.grpc.train.DepartRequest.newBuilder().setTrainId(trainId).setPlatformId(platformId).setOccupancy(occupancy).build());
+        //TODO: finish
     }
 }
