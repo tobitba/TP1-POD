@@ -10,6 +10,8 @@ import shared.TrainMessage;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ConcurrentSkipListSet;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class TrainStation {
@@ -22,8 +24,9 @@ public class TrainStation {
     private int platformCount = 0;
     private final ReentrantLock writeOrderedPlatformsLock = new ReentrantLock();
     private final static int PLATFORM_COUNT_INCREMENT = 1;
-    private final Map<String, Pair<Train, Platform>> trainHistory = new LinkedHashMap<>();
-    private final Set<String> trainsOnPlatform = new HashSet<>();
+    private final Map<String, Pair<Train, Platform>> trainHistory = new ConcurrentLinkedHashMap<>();
+    private final Set<String> trainsOnPlatform = new ConcurrentHashSet<>();
+    private final Lock requestPlatformLock = new ReentrantLock();
 
     public TrainStation(BoardManager boardManager, AlertManager alertManager) {
         this.boardManager = boardManager;
@@ -31,7 +34,7 @@ public class TrainStation {
     }
 
     public PlatformRequestMessage requestPlatform(TrainMessage request) {
-        if (isInPlatform(request.getId())) {
+        if (trainsOnPlatform.contains(request.getId())) {
             throw new IllegalArgumentException("Train already in platform.");
         }
         if (trainHistory.containsKey(request.getId())) {
@@ -46,8 +49,8 @@ public class TrainStation {
                 throw new IllegalArgumentException("Invalid platform request.");
             }
             train = new Train(request.getId(), request.getSize(), request.getOccupancy(), request.getHasDoubleTraction());
+            trainsAhead = waitingTrains.size();
             waitingTrains.add(train);
-            trainsAhead = waitingTrains.size() - 1;
         } else {
             trainsAhead = trainInQueue.left();
             train = trainInQueue.right();
@@ -56,26 +59,46 @@ public class TrainStation {
         msgBuilder.setTrain(train.toMessage()).setQueueSize(trainsAhead);
 
         if (trainsAhead == 0) {
-            Platform platform = platforms.getAdecuatePlatform(train.getSize());
-            if (platform == null && train.hasDoubleTraction()) {
-                // TODO: acá maybe falta concurrencia xq podría ser que entre que chequeo para platform2
-                // se desocupó un andén más grande y podría meter al tren sin splitear.
-                Size prevSize = null;
-                switch (train.getSize()) {
-                    case SIZE_M -> prevSize = Size.SIZE_S;
-                    case SIZE_L -> prevSize = Size.SIZE_M;
+            synchronized (train) {
+                if (trainsOnPlatform.contains(request.getId())) {
+                    throw new IllegalArgumentException("Train already in platform.");
                 }
-                Platform platform1 = platforms.getFirstAvailableBySize(prevSize);
-                Platform platform2 = platforms.getFirstAvailableBySize(prevSize);
-                if (platform1 != null && platform2 != null) {
-                    msgBuilder.setPlatform1(platform1.toMessage()).setPlatform2(platform2.toMessage());
-                    train.setPendingPlatform1(platform1);
-                    train.setPendingPlatform2(platform2);
-                    train.split();
+                if (trainHistory.containsKey(request.getId())) {
+                    throw new IllegalArgumentException("Train already left station.");
                 }
-            } else if (platform != null) {
-                msgBuilder.setPlatform1(platform.toMessage());
-                train.setPendingPlatform1(platform);
+                if (train.hasSplit() && train.hasExactlyOneHalfInPlatform()) {
+                    msgBuilder
+                            .setPlatform1(train.getPendingPlatform1().toMessage())
+                            .setPlatform2(train.getPendingPlatform2().toMessage());
+                } else {
+                    Platform platform = platforms.getAdecuatePlatform(train.getSize());
+                    if (platform == null && train.hasDoubleTraction() && train.getSize() != Size.SIZE_S) {
+                        // TODO: acá maybe falta concurrencia xq podría ser que entre que chequeo para platform2
+                        // se desocupó un andén más grande y podría meter al tren sin splitear.
+                        Size prevSize = null;
+                        switch (train.getSize()) {
+                            case SIZE_M -> prevSize = Size.SIZE_S;
+                            case SIZE_L -> prevSize = Size.SIZE_M;
+                        }
+                        requestPlatformLock.lock();
+                        Platform platform1 = platforms.getFirstAvailableBySize(prevSize);
+                        if (platform1 != null) {
+                            platform1.ignoreFromSearch(true);
+                            Platform platform2 = platforms.getFirstAvailableBySize(prevSize);
+                            platform1.ignoreFromSearch(false);
+                            if (platform2 != null) {
+                                msgBuilder.setPlatform1(platform1.toMessage()).setPlatform2(platform2.toMessage());
+                                train.setPendingPlatform1(platform1);
+                                train.setPendingPlatform2(platform2);
+                                train.split();
+                            }
+                        }
+                        requestPlatformLock.unlock();
+                    } else if (platform != null) {
+                        msgBuilder.setPlatform1(platform.toMessage());
+                        train.setPendingPlatform1(platform);
+                    }
+                }
             }
         }
         return msgBuilder.build();
@@ -95,13 +118,11 @@ public class TrainStation {
     public Platform assignPlatform(String trainId, int platformId) {
         // getById will throw if platform not found.
         Platform platform = platforms.getById(platformId);
-//        System.out.printf("Platform %d\n", platformId);
 
         Train train = waitingTrains.peek();
         if (train == null) {
             throw new IllegalStateException("No trains in queue.");
         }
-//        System.out.printf("Asked for %s found %s\n", trainId, train.getId());
         if (!train.getId().equals(trainId)) {
             throw new IllegalArgumentException("Specified train isn't first in queue.");
         }
@@ -111,10 +132,12 @@ public class TrainStation {
                 if (!platform.isIdle()) {
                     throw new TrainAlreadyInPlatform();
                 }
+                train.setHalf1InPlatform();
             } else if (train.getPendingPlatform2().equals(platform)) {
                 if (!platform.isIdle()) {
                     throw new TrainAlreadyInPlatform();
                 }
+                train.setHalf2InPlatform();
             } else {
                 throw new IncorrectPlatform(platformId, trainId);
             }
@@ -123,12 +146,21 @@ public class TrainStation {
                 throw new IncorrectPlatform(platformId, trainId);
             }
         }
-        if (!platform.isOpen()) throw new PlatformClosed(platformId);
+        synchronized (train) {
+            synchronized (platform) {
+                if (!platform.isOpen()) throw new PlatformClosed(platformId);
+                // Need to check for isIdle in case assignPlatform is called twice at the
+                // same time for the first train in queue.
+                if (!platform.isIdle()) throw new TrainAlreadyInPlatform();
+                platform.setTrain(train);
+            }
+            if (!train.hasSplit() || train.hasBothHalvesInPlatform()) {
+                train.unload();
+                trainsOnPlatform.add(train.getId());
+                waitingTrains.remove();
+            }
+        }
 
-        waitingTrains.remove();
-        train.empty();
-        platform.setTrain(train);
-        trainsOnPlatform.add(train.getId());
         return platform;
     }
 
@@ -144,17 +176,19 @@ public class TrainStation {
         DepartResponse.Builder resBuilder = DepartResponse.newBuilder().setPlatform(platform.toMessage());
 
         if (train.hasSplit()) {
-            resBuilder.setSplit(!train.isReadyToLeave());
+            if (!train.isReadyToLeave()) {
+                resBuilder.setIsReadyToLeave(true);
+                train.setReadyToLeave();
+            } else resBuilder.setIsReadyToLeave(false);
         }
 
         platform.setTrain(null);
+        // Order of operations in important in case 2.1 is called for train A
+        // at the same time 2.3 is called for train A.
         trainHistory.put(train.getId(), new Pair<>(train, platform));
+        trainsOnPlatform.remove(train.getId());
 
         return resBuilder.build();
-    }
-
-    private boolean isInPlatform(String id) {
-        return trainsOnPlatform.contains(id);
     }
 
     public int addPlatform(Size size) {

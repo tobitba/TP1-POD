@@ -29,7 +29,7 @@ message DepartRequest {
 
 message DepartResponse {
   shared.PlatformMessage platform = 1;
-  optional bool split = 2;
+  optional bool is_ready_to_leave = 2;
 }
 
 message PlatformRequestMessage {

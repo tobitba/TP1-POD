@@ -10,6 +10,7 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
     private boolean isOpen;
     private Train train;
     private String announcement = "";
+    private boolean shouldBeIgnored = false;
 
     public Platform(int id, Size size) {
         this.id = id;
@@ -38,14 +39,6 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         return train;
     }
 
-    public void setTrain(Train train) {
-        this.train = train;
-    }
-
-    public void setAnnouncement(String announcement) {
-        this.announcement = announcement;
-    }
-
     public String getAnnouncement() {
         return announcement;
     }
@@ -54,8 +47,24 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         return train == null;
     }
 
+    public boolean shouldBeIgnored() {
+        return shouldBeIgnored;
+    }
+
+    public void setTrain(Train train) {
+        this.train = train;
+    }
+
+    public void setAnnouncement(String announcement) {
+        this.announcement = announcement;
+    }
+
     public void toggle() {
         isOpen = !isOpen;
+    }
+
+    public void ignoreFromSearch(boolean ignore) {
+        shouldBeIgnored = ignore;
     }
 
     @Override

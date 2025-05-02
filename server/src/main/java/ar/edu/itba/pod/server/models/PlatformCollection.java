@@ -48,7 +48,7 @@ public class PlatformCollection {
     public Platform getFirstAvailableBySize(Size size) {
         ConcurrentSkipListSet<Platform> platformList = platformsMap.get(size);
         for (Platform platform : platformList) {
-            if (platform.isOpen() && platform.isIdle()) {
+            if (platform.isOpen() && platform.isIdle() && !platform.shouldBeIgnored()) {
                 return platform;
             }
         }

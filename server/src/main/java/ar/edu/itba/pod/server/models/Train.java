@@ -14,6 +14,8 @@ public class Train implements ToMessage<TrainMessage> {
     private Platform pendingPlatform1 = null;
     private Platform pendingPlatform2 = null;
     private boolean hasSplit = false;
+    private boolean half1InPlatform = false;
+    private boolean half2InPlatform = false;
     private boolean readyToLeave = true;
 
     public Train(String id, Size size, int occupancy, boolean hasDoubleTraction) {
@@ -61,11 +63,27 @@ public class Train implements ToMessage<TrainMessage> {
         return this.hasSplit;
     }
 
+//    public boolean hasHalf1InPlatform() {
+//        return half1InPlatform;
+//    }
+//
+//    public boolean hasHalf2InPlatform() {
+//        return half2InPlatform;
+//    }
+
+    public boolean hasExactlyOneHalfInPlatform() {
+        return half1InPlatform ^ half2InPlatform;
+    }
+
+    public boolean hasBothHalvesInPlatform() {
+        return half1InPlatform && half2InPlatform;
+    }
+
     public boolean isReadyToLeave() {
         return this.readyToLeave;
     }
 
-    public void empty() {
+    public void unload() {
         this.occupancy = 0;
     }
 
@@ -85,6 +103,14 @@ public class Train implements ToMessage<TrainMessage> {
         if (!doubleTraction) throw new IllegalStateException("Failed to split - Train isn't double-traction.");
         this.hasSplit = true;
         this.readyToLeave = false;
+    }
+
+    public void setHalf1InPlatform() {
+        half1InPlatform = true;
+    }
+
+    public void setHalf2InPlatform() {
+        half2InPlatform = true;
     }
 
     public void setReadyToLeave() {
