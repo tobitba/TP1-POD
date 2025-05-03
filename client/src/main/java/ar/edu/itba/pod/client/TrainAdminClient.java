@@ -2,6 +2,7 @@ package ar.edu.itba.pod.client;
 
 import ar.edu.itba.pod.client.constants.Arguments;
 import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
+import ar.edu.itba.pod.grpc.train.DepartResponse;
 import ar.edu.itba.pod.client.utils.SizeMapper;
 import ar.edu.itba.pod.grpc.train.TrainAdminServiceGrpc;
 import ar.edu.itba.pod.client.constants.ArgumentValues;
@@ -17,8 +18,7 @@ public class TrainAdminClient extends Client {
 
         try {
             client.run(client.getChannel());
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             System.out.println(e.getMessage());
         }
 
@@ -113,7 +113,18 @@ public class TrainAdminClient extends Client {
         String trainId = System.getProperty(Arguments.ID);
         int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
         int occupancy = Integer.parseInt(System.getProperty(Arguments.OCCUPANCY));
-        stub.depart(ar.edu.itba.pod.grpc.train.DepartRequest.newBuilder().setTrainId(trainId).setPlatformId(platformId).setOccupancy(occupancy).build());
-        //TODO: finish
+        DepartResponse response = stub.depart(ar.edu.itba.pod.grpc.train.DepartRequest.newBuilder().setTrainId(trainId).setPlatformId(platformId).setOccupancy(occupancy).build());
+        shared.PlatformMessage platform = response.getPlatform();
+        String trainSize = SizeMapper.toString(platform.getTrain().getSize());
+        if (response.hasIsReadyToLeave()) {
+            if (response.getIsReadyToLeave()) {
+                System.out.printf(TRAIN_READY_TO_LEAVE,trainId, trainSize,platformId, SizeMapper.toString(platform.getSize()));
+            } else {
+                occupancy = platform.getTrain().getOccupancy();
+                System.out.printf(TRAIN_REJOINED,trainId, trainSize,platformId, SizeMapper.toString(platform.getSize()),occupancy);
+            }
+        } else {
+            System.out.printf(TRAIN_LOAD,SINGLE_TRAIN,trainId, trainSize,platformId, SizeMapper.toString(platform.getSize()),occupancy);
+        }
     }
 }
