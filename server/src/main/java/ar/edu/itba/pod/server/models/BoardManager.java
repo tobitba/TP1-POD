@@ -5,8 +5,6 @@ import io.grpc.stub.StreamObserver;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import ar.edu.itba.pod.grpc.board.Board;
 import shared.PlatformMessage;
@@ -25,10 +23,6 @@ public class BoardManager {
             });
             thread.start();
         }
-    }
-
-    public void setAnnouncement(Platform platform, String announcement) {
-        platform.setAnnouncement(announcement);
     }
 
     public void addObserver(StreamObserver<Board> observer) {

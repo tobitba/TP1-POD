@@ -263,7 +263,7 @@ public class TrainStation {
     }
 
     public void setBoardAnnouncement(int platformId, String announcement) {
-        boardManager.setAnnouncement(platforms.getById(platformId), announcement);
+        platforms.getById(platformId).setAnnouncement(announcement);
         boardManager.update(platforms.platformMessages());
     }
 
