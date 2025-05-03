@@ -7,7 +7,6 @@ import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
 import ar.edu.itba.pod.grpc.train.ProceedResponse;
 import ar.edu.itba.pod.server.exceptions.*;
 import io.grpc.stub.StreamObserver;
-import shared.PlatformMessage;
 import shared.Size;
 import shared.TrainMessage;
 
@@ -89,21 +88,24 @@ public class TrainStation {
                             case SIZE_L -> prevSize = Size.SIZE_M;
                         }
                         requestPlatformLock.lock();
-                        Platform platform1 = platforms.getFirstAvailableBySize(prevSize);
-                        if (platform1 != null) {
-                            platform1.ignoreFromSearch(true);
-                            Platform platform2 = platforms.getFirstAvailableBySize(prevSize);
-                            platform1.ignoreFromSearch(false);
-                            if (platform2 != null) {
-                                msgBuilder.setPlatform1(platform1.toMessage()).setPlatform2(platform2.toMessage());
-                                train.setPendingPlatform1(platform1);
-                                train.setPendingPlatform2(platform2);
-                                train.split();
-                                alertManager.alertProceed(platform1.getId(), platform1.getSize(), train.toMessage());
-                                alertManager.alertProceed(platform2.getId(), platform2.getSize(), train.toMessage());
+                        try {
+                            Platform platform1 = platforms.getFirstAvailableBySize(prevSize);
+                            if (platform1 != null) {
+                                platform1.ignoreFromSearch(true);
+                                Platform platform2 = platforms.getFirstAvailableBySize(prevSize);
+                                platform1.ignoreFromSearch(false);
+                                if (platform2 != null) {
+                                    msgBuilder.setPlatform1(platform1.toMessage()).setPlatform2(platform2.toMessage());
+                                    train.setPendingPlatform1(platform1);
+                                    train.setPendingPlatform2(platform2);
+                                    train.split();
+                                    alertManager.alertProceed(platform1.getId(), platform1.getSize(), train.toMessage());
+                                    alertManager.alertProceed(platform2.getId(), platform2.getSize(), train.toMessage());
+                                }
                             }
+                        } finally {
+                            requestPlatformLock.unlock();
                         }
-                        requestPlatformLock.unlock();
                     } else if (platform != null) {
                         msgBuilder.setPlatform1(platform.toMessage());
                         train.setPendingPlatform1(platform);

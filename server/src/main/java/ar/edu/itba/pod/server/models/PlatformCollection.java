@@ -27,10 +27,14 @@ public class PlatformCollection implements Iterable<Platform> {
         }
         Platform platform;
         writePlatformsListLock.lock();
-        int id = platformsList.size() + 1;
-        platform = new Platform(id, size);
-        platformsList.add(platform);
-        writePlatformsListLock.unlock();
+        int id;
+        try {
+            id = platformsList.size() + 1;
+            platform = new Platform(id, size);
+            platformsList.add(platform);
+        } finally {
+            writePlatformsListLock.unlock();
+        }
         platformsMap.get(size).add(platform);
         return id;
     }
