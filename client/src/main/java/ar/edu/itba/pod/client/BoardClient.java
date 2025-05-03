@@ -42,12 +42,22 @@ public class BoardClient extends Client {
         }
     }
 
+    private void snapshot(Channel channel) {
+        BoardServiceGrpc.BoardServiceBlockingStub stub = BoardServiceGrpc.newBlockingStub(channel);
+        Board board = stub.snapshot(Empty.getDefaultInstance());
+        printBoard(board, false);
+    }
+
     private void liveBoard(Channel channel) {
-        final AtomicBoolean error = new AtomicBoolean(false);
         BoardServiceGrpc.BoardServiceStub stub = BoardServiceGrpc.newStub(channel);
-        Scanner scanner = new Scanner(System.in);
+        final AtomicBoolean error = new AtomicBoolean(false);
         Semaphore semaphore = new Semaphore(0);
-        StreamObserver<Board> responseObserver = new StreamObserver<>() {
+        StreamObserver<AnnouncementMessage> requestObserver = stub.liveBoard(responseObserver(error, semaphore));
+        readAnnouncements(semaphore, error, requestObserver);
+    }
+
+    private StreamObserver<Board> responseObserver(AtomicBoolean error, Semaphore semaphore) {
+        return new StreamObserver<>() {
             @Override
             public void onNext(Board board) {
                 printLiveBoard(board);
@@ -68,19 +78,19 @@ public class BoardClient extends Client {
                 semaphore.release(1);
             }
         };
-        StreamObserver<AnnouncementMessage> requestObserver = stub.liveBoard(responseObserver);
+    }
 
+    private void readAnnouncements(Semaphore semaphore, AtomicBoolean error, StreamObserver<AnnouncementMessage> requestObserver) {
+        Scanner scanner = new Scanner(System.in);
         while (!error.get()) {
-            //TODO: make stdin flush when new board prints.
-            String line = scanner.nextLine();
-            String[] split = line.split(" ", 2);
+            String[] split = scanner.nextLine().split(" ", 2);
             int platformId;
             String announcement;
             try {
                 platformId = Integer.parseInt(split[0]);
                 announcement = split[1];
             } catch (NumberFormatException | IndexOutOfBoundsException e) {
-                throw new IllegalArgumentException("Bad sintax for number and announcement");
+                throw new IllegalArgumentException("Bad syntax for number and announcement");
             }
             requestObserver.onNext(AnnouncementMessage.newBuilder().setPlatformId(platformId).setAnnouncement(announcement).build());
             try {
@@ -89,12 +99,6 @@ public class BoardClient extends Client {
             } catch (InterruptedException ignored) {
             }
         }
-    }
-
-    private void snapshot(Channel channel) {
-        BoardServiceGrpc.BoardServiceBlockingStub stub = BoardServiceGrpc.newBlockingStub(channel);
-        Board board = stub.snapshot(Empty.getDefaultInstance());
-        printBoard(board, false);
     }
 
 
