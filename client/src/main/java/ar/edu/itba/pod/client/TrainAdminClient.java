@@ -1,11 +1,11 @@
 package ar.edu.itba.pod.client;
 
-import ar.edu.itba.pod.client.constants.Arguments;
-import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
-import ar.edu.itba.pod.client.utils.SizeMapper;
-import ar.edu.itba.pod.grpc.train.TrainAdminServiceGrpc;
 import ar.edu.itba.pod.client.constants.ArgumentValues;
+import ar.edu.itba.pod.client.constants.Arguments;
+import ar.edu.itba.pod.client.utils.SizeMapper;
+import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
 import ar.edu.itba.pod.grpc.train.ProceedRequest;
+import ar.edu.itba.pod.grpc.train.TrainAdminServiceGrpc;
 import io.grpc.ManagedChannel;
 
 import static ar.edu.itba.pod.client.constants.Messages.*;
@@ -17,8 +17,7 @@ public class TrainAdminClient extends Client {
 
         try {
             client.run(client.getChannel());
-        }
-        catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             System.out.println(e.getMessage());
         }
 
