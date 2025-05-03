@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit;
 public abstract class Client {
     private final ManagedChannel channel;
 
-    public Client(){
+    public Client() {
         channel = ManagedChannelBuilder.forTarget(System.getProperty(Arguments.SERVER_ADDRESS))
                 .usePlaintext()
                 .build();
