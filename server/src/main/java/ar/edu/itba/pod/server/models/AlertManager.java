@@ -1,24 +1,27 @@
 package ar.edu.itba.pod.server.models;
+
+import ar.edu.itba.pod.grpc.alert.AlertType;
 import ar.edu.itba.pod.grpc.alert.PlatformAlert;
 import ar.edu.itba.pod.server.exceptions.PlatformAlreadyRegistered;
 import ar.edu.itba.pod.server.exceptions.PlatformNotRegistered;
 import io.grpc.stub.StreamObserver;
-
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import ar.edu.itba.pod.grpc.alert.AlertType;
 import shared.PlatformMessage;
 import shared.Size;
 import shared.TrainMessage;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 // TODO: ask if multiple observers can be registered to the same platform
 public class AlertManager {
     private final Map<Integer, StreamObserver<PlatformAlert>> registeredPlatforms;
 
-    public AlertManager(){ this.registeredPlatforms = new ConcurrentHashMap<>();}
+    public AlertManager() {
+        this.registeredPlatforms = new ConcurrentHashMap<>();
+    }
 
     public void addObserver(Integer id, StreamObserver<PlatformAlert> observer) {
-        if (registeredPlatforms.containsKey(id)){
+        if (registeredPlatforms.containsKey(id)) {
             throw new PlatformAlreadyRegistered(id);
         }
         registeredPlatforms.putIfAbsent(id, observer);
@@ -26,7 +29,7 @@ public class AlertManager {
     }
 
     public void removeObserver(Integer id) {
-        if (!registeredPlatforms.containsKey(id)){
+        if (!registeredPlatforms.containsKey(id)) {
             throw new PlatformNotRegistered(id);
         }
         StreamObserver<PlatformAlert> observer = registeredPlatforms.get(id);
@@ -35,7 +38,7 @@ public class AlertManager {
         registeredPlatforms.remove(id);
     }
 
-    private void alert(StreamObserver<PlatformAlert> observer, AlertType alertType, PlatformMessage platformMessage){
+    private void alert(StreamObserver<PlatformAlert> observer, AlertType alertType, PlatformMessage platformMessage) {
         observer.onNext(PlatformAlert.newBuilder().setType(alertType).setPlatform(platformMessage).build());
     }
 
@@ -44,8 +47,8 @@ public class AlertManager {
         alert(observer, alertType, platformMessage);
     }
 
-    public void alertStatus(Integer id, Size size, boolean isOpen){
-        if (registeredPlatforms.containsKey(id)){
+    public void alertStatus(Integer id, Size size, boolean isOpen) {
+        if (registeredPlatforms.containsKey(id)) {
             final PlatformMessage platformMessage = shared.PlatformMessage
                     .newBuilder()
                     .setId(id)
@@ -56,8 +59,8 @@ public class AlertManager {
         }
     }
 
-    public void alertProceed(Integer id, Size size, TrainMessage train){
-        if (registeredPlatforms.containsKey(id)){
+    public void alertProceed(Integer id, Size size, TrainMessage train) {
+        if (registeredPlatforms.containsKey(id)) {
             final PlatformMessage platformMessage = shared.PlatformMessage
                     .newBuilder()
                     .setId(id)
@@ -68,8 +71,8 @@ public class AlertManager {
         }
     }
 
-    public void alertUnload(Integer id, Size size, TrainMessage train){
-        if (registeredPlatforms.containsKey(id)){
+    public void alertUnload(Integer id, Size size, TrainMessage train) {
+        if (registeredPlatforms.containsKey(id)) {
             final PlatformMessage platformMessage = shared.PlatformMessage
                     .newBuilder()
                     .setId(id)
@@ -80,8 +83,8 @@ public class AlertManager {
         }
     }
 
-    public void alertLoad(Integer id, Size size, TrainMessage train){
-        if (registeredPlatforms.containsKey(id)){
+    public void alertLoad(Integer id, Size size, TrainMessage train) {
+        if (registeredPlatforms.containsKey(id)) {
             final PlatformMessage platformMessage = shared.PlatformMessage
                     .newBuilder()
                     .setId(id)
@@ -92,8 +95,8 @@ public class AlertManager {
         }
     }
 
-    public void alertNewMessage(Integer id, Size size, String announcement){
-        if (registeredPlatforms.containsKey(id)){
+    public void alertNewMessage(Integer id, Size size, String announcement) {
+        if (registeredPlatforms.containsKey(id)) {
             final PlatformMessage platformMessage = shared.PlatformMessage
                     .newBuilder()
                     .setId(id)

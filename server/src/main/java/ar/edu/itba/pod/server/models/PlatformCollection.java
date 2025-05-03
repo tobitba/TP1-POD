@@ -1,15 +1,16 @@
 package ar.edu.itba.pod.server.models;
 
 import ar.edu.itba.pod.server.exceptions.PlatformDoesNotExist;
+import shared.PlatformMessage;
 import shared.Size;
 
-import java.util.EnumMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Consumer;
 
-public class PlatformCollection {
+public class PlatformCollection implements Iterable<Platform> {
     private final Map<Size, ConcurrentSkipListSet<Platform>> platformsMap = new EnumMap<>(Size.class);
     private final CopyOnWriteArrayList<Platform> platformsList = new CopyOnWriteArrayList<>();
     private final ReentrantLock writePlatformsListLock = new ReentrantLock();
@@ -69,5 +70,16 @@ public class PlatformCollection {
                 if (platform != null) return platform;
         }
         return null;
+    }
+
+    @Override
+    public Iterator<Platform> iterator() {
+        return platformsList.iterator();
+    }
+
+    public List<PlatformMessage> platformMessages() {
+        List<PlatformMessage> platformMessages = new ArrayList<>();
+        this.forEach(platform -> platformMessages.add(platform.toMessage()));
+        return platformMessages;
     }
 }

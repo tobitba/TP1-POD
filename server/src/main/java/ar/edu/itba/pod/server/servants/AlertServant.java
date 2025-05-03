@@ -30,5 +30,4 @@ public class AlertServant extends AlertServiceGrpc.AlertServiceImplBase {
         );
         responseObserver.onCompleted();
     }
-
 }
