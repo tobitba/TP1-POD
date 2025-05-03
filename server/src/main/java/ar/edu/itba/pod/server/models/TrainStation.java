@@ -23,6 +23,8 @@ public class TrainStation {
     //TODO: revisar concurrent
     private final PlatformCollection platforms = new PlatformCollection();
     private final Queue<Train> waitingTrains = new ConcurrentLinkedQueue<>();
+    private final Lock waitingTrainLock = new ReentrantLock();
+    private int trainCount = 0;
     private final BoardManager boardManager;
     private final AlertManager alertManager;
     private final Map<String, Pair<Train, Platform>> trainHistory = new ConcurrentLinkedHashMap<>();
@@ -50,8 +52,13 @@ public class TrainStation {
                 throw new IllegalArgumentException("Arguments missing from platform request.");
             }
             train = new Train(request.getId(), request.getSize(), request.getOccupancy(), request.getHasDoubleTraction());
-            trainsAhead = waitingTrains.size();
-            waitingTrains.add(train);
+            waitingTrainLock.lock();
+            try {
+                trainsAhead = trainCount++;
+                waitingTrains.add(train);
+            } finally {
+                waitingTrainLock.unlock();
+            }
         } else {
             trainsAhead = trainInQueue.left();
             train = trainInQueue.right();
@@ -172,7 +179,13 @@ public class TrainStation {
             if (!train.hasSplit() || train.hasBothHalvesInPlatform()) {
                 train.unload();
                 trainsOnPlatform.add(train.getId());
-                waitingTrains.remove();
+                waitingTrainLock.lock();
+                try {
+                    waitingTrains.remove();
+                    --trainCount;
+                } finally {
+                    waitingTrainLock.unlock();
+                }
             } else {
                 // This is the case that the train has split and only one half is in platform.
                 res.setIsFirstHalf(true);
