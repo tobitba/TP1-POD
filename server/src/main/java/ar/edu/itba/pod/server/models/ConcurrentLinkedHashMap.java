@@ -1,5 +1,7 @@
 package ar.edu.itba.pod.server.models;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -29,5 +31,17 @@ public class ConcurrentLinkedHashMap<K, V> extends LinkedHashMap<K, V> {
             lock.readLock().unlock();
         }
         return contains;
+    }
+
+    @Override
+    public Collection<V> values() {
+        Collection<V> values;
+        lock.readLock().lock();
+        try {
+            values = new ArrayList<>(super.values());
+        } finally {
+            lock.readLock().unlock();
+        }
+        return values;
     }
 }
