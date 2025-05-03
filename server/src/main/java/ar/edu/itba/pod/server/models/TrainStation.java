@@ -1,6 +1,7 @@
 package ar.edu.itba.pod.server.models;
 
 import ar.edu.itba.pod.grpc.alert.PlatformAlert;
+import ar.edu.itba.pod.grpc.board.Board;
 import ar.edu.itba.pod.grpc.train.DepartResponse;
 import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
 import ar.edu.itba.pod.server.exceptions.*;
@@ -22,10 +23,6 @@ public class TrainStation {
     private final Queue<Train> waitingTrains = new ConcurrentLinkedQueue<>();
     private final BoardManager boardManager;
     private final AlertManager alertManager;
-    //TODO: revisar si se puede cambiar por un int común
-    private int platformCount = 0;
-    private final ReentrantLock writeOrderedPlatformsLock = new ReentrantLock();
-    private final static int PLATFORM_COUNT_INCREMENT = 1;
     private final Map<String, Pair<Train, Platform>> trainHistory = new ConcurrentLinkedHashMap<>();
     private final Set<String> trainsOnPlatform = new ConcurrentHashSet<>();
     private final Lock requestPlatformLock = new ReentrantLock();
@@ -48,7 +45,7 @@ public class TrainStation {
         int trainsAhead;
         if (trainInQueue == null) {
             if (!request.hasSize() || !request.hasOccupancy() || !request.hasHasDoubleTraction()) {
-                throw new IllegalArgumentException("Invalid platform request.");
+                throw new IllegalArgumentException("Arguments missing from platform request.");
             }
             train = new Train(request.getId(), request.getSize(), request.getOccupancy(), request.getHasDoubleTraction());
             trainsAhead = waitingTrains.size();
@@ -103,6 +100,7 @@ public class TrainStation {
                 }
             }
         }
+        boardUpdate();
         return msgBuilder.build();
     }
 
@@ -163,6 +161,7 @@ public class TrainStation {
             }
         }
 
+        boardUpdate();
         return platform;
     }
 
@@ -205,11 +204,14 @@ public class TrainStation {
             }
         }
 
+        boardUpdate();
         return resBuilder.build();
     }
 
     public int addPlatform(Size size) {
-        return platforms.add(size);
+        int id = platforms.add(size);
+        boardUpdate();
+        return id;
     }
 
     public Queue<Train> getWaitingTrains() {
@@ -229,7 +231,7 @@ public class TrainStation {
             }
             platform.toggle();
             alertManager.alertStatus(id, platform.getSize(), platform.isOpen());
-            boardManager.update();
+            boardUpdate();
             return platform;
         }
     }
@@ -246,5 +248,25 @@ public class TrainStation {
             throw new PlatformNotRegistered(id);
         }
         alertManager.removeObserver(id);
+    }
+
+    public void setBoardAnnouncement(int platformId, String announcement) {
+        boardManager.setAnnouncement(platforms.getById(platformId), announcement, platforms.platformMessages());
+    }
+
+    public Board getBoard() {
+        return boardManager.getBoard(platforms.platformMessages());
+    }
+
+    public void boardUpdate() {
+        boardManager.update(platforms.platformMessages());
+    }
+
+    public void addBoardObserver(StreamObserver<Board> observer) {
+        boardManager.addObserver(observer);
+    }
+
+    public void removeBoardObserver(StreamObserver<Board> observer) {
+        boardManager.removeObserver(observer);
     }
 }

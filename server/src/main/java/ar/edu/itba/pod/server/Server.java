@@ -23,7 +23,7 @@ public class Server {
         io.grpc.Server server = ServerBuilder.forPort(port)
                 .addService(new PlatformAdminServant(trainStation))
                 .addService(new TrainAdminServant(trainStation))
-                .addService(new BoardServant(boardManager))
+                .addService(new BoardServant(trainStation))
                 .addService(new AlertServant(trainStation))
                 .addService(new ReportsServant(trainStation))
                 .intercept(new GlobalExceptionHandlerInterceptor())
