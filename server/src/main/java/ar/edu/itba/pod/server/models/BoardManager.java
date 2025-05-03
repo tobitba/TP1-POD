@@ -27,9 +27,8 @@ public class BoardManager {
         }
     }
 
-    public void setAnnouncement(Platform platform, String announcement, List<PlatformMessage> platformMessages) {
+    public void setAnnouncement(Platform platform, String announcement) {
         platform.setAnnouncement(announcement);
-        update(platformMessages);
     }
 
     public void addObserver(StreamObserver<Board> observer) {
