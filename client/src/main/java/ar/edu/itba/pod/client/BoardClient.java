@@ -12,6 +12,7 @@ import io.grpc.ManagedChannel;
 import io.grpc.stub.StreamObserver;
 
 import java.util.Scanner;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static ar.edu.itba.pod.client.constants.ArgumentValues.*;
@@ -44,32 +45,49 @@ public class BoardClient extends Client {
     private void liveBoard(Channel channel) {
         final AtomicBoolean error = new AtomicBoolean(false);
         BoardServiceGrpc.BoardServiceStub stub = BoardServiceGrpc.newStub(channel);
+        Scanner scanner = new Scanner(System.in);
+        Semaphore semaphore = new Semaphore(0);
         StreamObserver<Board> responseObserver = new StreamObserver<>() {
             @Override
             public void onNext(Board board) {
                 printLiveBoard(board);
+                semaphore.release(1);
             }
 
             @Override
             public void onError(Throwable throwable) {
                 error.set(true);
-                throw new RuntimeException(throwable);
+                System.out.println(throwable.getMessage());
+                semaphore.release(1);
             }
 
             @Override
             public void onCompleted() {
                 //Should never happen
                 error.set(true);
-                throw new RuntimeException("Stream completed unexpectedly");
+                semaphore.release(1);
             }
         };
         StreamObserver<AnnouncementMessage> requestObserver = stub.liveBoard(responseObserver);
-        Scanner scanner = new Scanner(System.in);
+
         while (!error.get()) {
             //TODO: make stdin flush when new board prints.
             String line = scanner.nextLine();
             String[] split = line.split(" ", 2);
-            requestObserver.onNext(AnnouncementMessage.newBuilder().setPlatformId(Integer.parseInt(split[0])).setAnnouncement(split[1]).build());
+            int platformId;
+            String announcement;
+            try {
+                platformId = Integer.parseInt(split[0]);
+                announcement = split[1];
+            } catch (NumberFormatException | IndexOutOfBoundsException e) {
+                throw new IllegalArgumentException("Bad sintax for number and announcement");
+            }
+            requestObserver.onNext(AnnouncementMessage.newBuilder().setPlatformId(platformId).setAnnouncement(announcement).build());
+            try {
+                semaphore.drainPermits();
+                semaphore.acquire(1);
+            } catch (InterruptedException ignored) {
+            }
         }
     }
 
