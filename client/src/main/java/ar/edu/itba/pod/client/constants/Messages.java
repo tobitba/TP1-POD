@@ -19,9 +19,10 @@ public class Messages {
     public static final String TRAIN_WAITING = "%s%s (%s) (%d\uD83E\uDDCD) is waiting for a platform with %d trains ahead%n";
     public static final String TRAIN_READY_TO_LEAVE = "\uD83D\uDE85\uD83D\uDE85%s (%s) ready to leave \uD83D\uDE89 Platform #%d (%s)%n";
     public static final String TRAIN_REJOINED = "\uD83D\uDE85\uD83D\uDE85%s (%s) rejoined and left \uD83D\uDE89 Platform #%d (%s) after loading %d \uD83E\uDDCD%n";
+
     // AlertClient
     public static final String ALERT_REGISTERED = "\uD83D\uDE89 Platform #%d registered for alerts%n";
-    public static final String ALERT_ANNOUNCEMENT = "\uD83D\uDE89 Platform #%d (%s) \uD83D\uDCE3\n %s%n";
+    public static final String ALERT_ANNOUNCEMENT = "\uD83D\uDE89 Platform #%d (%s) \uD83D\uDCE3 %s%n";
     public static final String ALERT_UNREGISTERED = "\uD83D\uDE89 Platform #%d unregistered%n";
 
     // BoardClient

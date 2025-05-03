@@ -92,12 +92,15 @@ public class TrainStation {
                                 train.setPendingPlatform1(platform1);
                                 train.setPendingPlatform2(platform2);
                                 train.split();
+                                alertManager.alertProceed(platform1.getId(), platform1.getSize(), train.toMessage());
+                                alertManager.alertProceed(platform2.getId(), platform2.getSize(), train.toMessage());
                             }
                         }
                         requestPlatformLock.unlock();
                     } else if (platform != null) {
                         msgBuilder.setPlatform1(platform.toMessage());
                         train.setPendingPlatform1(platform);
+                        alertManager.alertProceed(platform.getId(), platform.getSize(), train.toMessage());
                     }
                 }
             }
@@ -130,6 +133,9 @@ public class TrainStation {
 
         boolean half1InPlatform = false;
         boolean half2InPlatform = false;
+
+        TrainMessage trainMessage = train.toMessage();
+
         if (train.hasSplit()) {
             if (train.getPendingPlatform1().equals(platform)) {
                 if (!platform.isIdle()) {
@@ -174,6 +180,7 @@ public class TrainStation {
         }
 
         boardUpdate();
+        alertManager.alertUnload(platformId, platform.getSize(), trainMessage);
         return res.build();
     }
 
@@ -205,9 +212,9 @@ public class TrainStation {
                 }
             }
 
+            resBuilder.setPlatform(platform.toMessage());
             platform.setTrain(null);
 
-            resBuilder.setPlatform(platform.toMessage());
             // Order of operations in important in case 2.1 is called for train A
             // at the same time 2.3 is called for train A.
             if (!train.hasSplit() || isReadyToLeave) {
@@ -217,6 +224,7 @@ public class TrainStation {
         }
 
         boardUpdate();
+        alertManager.alertLoad(platformId, platform.getSize(), train.toMessage());
         return resBuilder.build();
     }
 
@@ -263,7 +271,9 @@ public class TrainStation {
     }
 
     public void setBoardAnnouncement(int platformId, String announcement) {
-        platforms.getById(platformId).setAnnouncement(announcement);
+        Platform platform = platforms.getById(platformId);
+        platform.setAnnouncement(announcement);
+        alertManager.alertNewMessage(platformId, platform.getSize(), announcement);
         boardManager.update(platforms.platformMessages());
     }
 

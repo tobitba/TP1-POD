@@ -27,6 +27,10 @@ public class Platform implements Comparable<Platform>, ToMessage<PlatformMessage
         return Integer.compare(this.id, other.id);
     }
 
+    public int getId(){
+        return id;
+    }
+
     public Size getSize() {
         return size;
     }
