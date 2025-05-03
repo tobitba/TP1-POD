@@ -24,8 +24,8 @@ public class TrainAdminServant extends TrainAdminServiceGrpc.TrainAdminServiceIm
 
     @Override
     public void proceed(ProceedRequest request, StreamObserver<PlatformMessage> responseObserver) {
-        Platform assignedPlatform = trainStation.assignPlatform(request.getTrainId(), request.getPlatformId());
-        responseObserver.onNext(assignedPlatform.toMessage());
+        PlatformMessage assignedPlatform = trainStation.proceedToPlatform(request.getTrainId(), request.getPlatformId());
+        responseObserver.onNext(assignedPlatform);
         responseObserver.onCompleted();
     }
 
