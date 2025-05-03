@@ -8,9 +8,11 @@ import io.grpc.stub.StreamObserver;
 import shared.Size;
 import shared.TrainMessage;
 
-import java.util.*;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -132,12 +134,12 @@ public class TrainStation {
                 if (!platform.isIdle()) {
                     throw new TrainAlreadyInPlatform();
                 }
-                train.setHalf1InPlatform();
+                train.setHalf1InPlatform(true);
             } else if (train.getPendingPlatform2().equals(platform)) {
                 if (!platform.isIdle()) {
                     throw new TrainAlreadyInPlatform();
                 }
-                train.setHalf2InPlatform();
+                train.setHalf2InPlatform(true);
             } else {
                 throw new IncorrectPlatform(platformId, trainId);
             }
@@ -167,26 +169,41 @@ public class TrainStation {
     public DepartResponse loadPassengersAndLeave(int platformId, String trainId, int occupancy) {
         Platform platform = platforms.getById(platformId);
         Train train = platform.getTrain();
-        if (train == null || !platform.getTrain().getId().equals(trainId)) {
+        if (train == null) {
             throw new IllegalArgumentException("Train %s not in platform %d".formatted(trainId, platformId));
         }
 
-        train.loadPassangers(occupancy);
+        DepartResponse.Builder resBuilder = DepartResponse.newBuilder();
+        synchronized (train) {
+            // Checking for `platform.getTrain() == null` again is necessary in case we get two
+            // depart requests for same train.
+            if (platform.getTrain() == null || !platform.getTrain().getId().equals(trainId)) {
+                throw new IllegalArgumentException("Train %s not in platform %d".formatted(trainId, platformId));
+            }
 
-        DepartResponse.Builder resBuilder = DepartResponse.newBuilder().setPlatform(platform.toMessage());
+            train.loadPassengers(occupancy);
 
-        if (train.hasSplit()) {
-            if (!train.isReadyToLeave()) {
-                resBuilder.setIsReadyToLeave(true);
-                train.setReadyToLeave();
-            } else resBuilder.setIsReadyToLeave(false);
+            boolean isReadyToLeave = false;
+            if (train.hasSplit()) {
+                if (!train.isReadyToLeave()) {
+                    resBuilder.setIsReadyToLeave(true);
+                    train.setReadyToLeave();
+                } else {
+                    resBuilder.setIsReadyToLeave(false);
+                    isReadyToLeave = true;
+                }
+            }
+
+            platform.setTrain(null);
+
+            resBuilder.setPlatform(platform.toMessage());
+            // Order of operations in important in case 2.1 is called for train A
+            // at the same time 2.3 is called for train A.
+            if (!train.hasSplit() || isReadyToLeave) {
+                trainHistory.put(train.getId(), new Pair<>(train, platform));
+                trainsOnPlatform.remove(train.getId());
+            }
         }
-
-        platform.setTrain(null);
-        // Order of operations in important in case 2.1 is called for train A
-        // at the same time 2.3 is called for train A.
-        trainHistory.put(train.getId(), new Pair<>(train, platform));
-        trainsOnPlatform.remove(train.getId());
 
         return resBuilder.build();
     }

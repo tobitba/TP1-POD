@@ -5,6 +5,8 @@ import shared.Size;
 import shared.TrainMessage;
 
 import java.util.Objects;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class Train implements ToMessage<TrainMessage> {
     private final String id;
@@ -17,6 +19,7 @@ public class Train implements ToMessage<TrainMessage> {
     private boolean half1InPlatform = false;
     private boolean half2InPlatform = false;
     private boolean readyToLeave = true;
+    private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
 
     public Train(String id, Size size, int occupancy, boolean hasDoubleTraction) {
         this.id = id;
@@ -27,12 +30,19 @@ public class Train implements ToMessage<TrainMessage> {
 
     @Override
     public TrainMessage toMessage() {
-        return TrainMessage.newBuilder()
-                .setId(id)
-                .setSize(size)
-                .setOccupancy(occupancy)
-                .setHasDoubleTraction(doubleTraction)
-                .build();
+        TrainMessage.Builder builder = TrainMessage.newBuilder();
+        lock.writeLock().lock();
+        try {
+            builder
+                    .setId(id)
+                    .setSize(size)
+                    .setOccupancy(occupancy)
+                    .setHasDoubleTraction(doubleTraction)
+                    .build();
+        } finally {
+            lock.writeLock().unlock();
+        }
+        return builder.build();
     }
 
     public String getId() {
@@ -47,10 +57,6 @@ public class Train implements ToMessage<TrainMessage> {
         return doubleTraction;
     }
 
-    public int getOccupancy() {
-        return occupancy;
-    }
-
     public Platform getPendingPlatform1() {
         return pendingPlatform1;
     }
@@ -63,14 +69,6 @@ public class Train implements ToMessage<TrainMessage> {
         return this.hasSplit;
     }
 
-//    public boolean hasHalf1InPlatform() {
-//        return half1InPlatform;
-//    }
-//
-//    public boolean hasHalf2InPlatform() {
-//        return half2InPlatform;
-//    }
-
     public boolean hasExactlyOneHalfInPlatform() {
         return half1InPlatform ^ half2InPlatform;
     }
@@ -80,15 +78,25 @@ public class Train implements ToMessage<TrainMessage> {
     }
 
     public boolean isReadyToLeave() {
-        return this.readyToLeave;
+        return readyToLeave;
     }
 
     public void unload() {
-        this.occupancy = 0;
+        lock.writeLock().lock();
+        try {
+            this.occupancy = 0;
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
-    public void loadPassangers(int passengerCount) {
-        this.occupancy += passengerCount;
+    public void loadPassengers(int passengerCount) {
+        lock.writeLock().lock();
+        try {
+            this.occupancy += passengerCount;
+        } finally {
+            lock.writeLock().unlock();
+        }
     }
 
     public void setPendingPlatform1(Platform pendingPlatform) {
@@ -105,12 +113,12 @@ public class Train implements ToMessage<TrainMessage> {
         this.readyToLeave = false;
     }
 
-    public void setHalf1InPlatform() {
-        half1InPlatform = true;
+    public void setHalf1InPlatform(boolean half1InPlatform) {
+        this.half1InPlatform = half1InPlatform;
     }
 
-    public void setHalf2InPlatform() {
-        half2InPlatform = true;
+    public void setHalf2InPlatform(boolean half2InPlatform) {
+        this.half2InPlatform = half2InPlatform;
     }
 
     public void setReadyToLeave() {
