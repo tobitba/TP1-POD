@@ -19,6 +19,7 @@ public class Train implements ToMessage<TrainMessage> {
     private boolean half1InPlatform = false;
     private boolean half2InPlatform = false;
     private boolean readyToLeave = true;
+    private int unloaded_passengers = 0;
     private final ReadWriteLock lock = new ReentrantReadWriteLock(true);
 
     public Train(String id, Size size, int occupancy, boolean hasDoubleTraction) {
@@ -33,6 +34,9 @@ public class Train implements ToMessage<TrainMessage> {
         TrainMessage.Builder builder = TrainMessage.newBuilder();
         lock.writeLock().lock();
         try {
+            if(unloaded_passengers != 0){
+                builder.setUnloaded(unloaded_passengers);
+            }
             builder
                     .setId(id)
                     .setSize(size)
@@ -84,6 +88,7 @@ public class Train implements ToMessage<TrainMessage> {
     public void unload() {
         lock.writeLock().lock();
         try {
+            this.unloaded_passengers = this.occupancy;
             this.occupancy = 0;
         } finally {
             lock.writeLock().unlock();

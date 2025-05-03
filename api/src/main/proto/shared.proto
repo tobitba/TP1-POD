@@ -25,4 +25,5 @@ message TrainMessage {
   optional int32 occupancy = 3;
   // TODO: Rename to `double_traction`
   optional bool has_double_traction = 4;
+  optional int32 unloaded = 5;
 }

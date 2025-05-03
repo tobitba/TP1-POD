@@ -64,7 +64,7 @@ public class PlatformAdminClient extends Client {
                 final TrainMessage train = platformMessage.getTrain();
                 String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
                 System.out.printf(Messages.TRAIN_UNLOAD,
-                        trainTraction, train.getId(), train.getSize(), train.getOccupancy(), platformId, size);
+                        trainTraction, train.getId(), train.getSize(), train.getUnloaded(), platformId, size);
             }
             else {
                 System.out.printf(Messages.PLATFORM_IDLE, platformId, size);
