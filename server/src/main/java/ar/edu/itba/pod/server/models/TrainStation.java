@@ -100,7 +100,6 @@ public class TrainStation {
                 }
             }
         }
-        boardUpdate();
         return msgBuilder.build();
     }
 
@@ -127,17 +126,19 @@ public class TrainStation {
             throw new IllegalArgumentException("Specified train isn't first in queue.");
         }
 
+        boolean half1InPlatform = false;
+        boolean half2InPlatform = false;
         if (train.hasSplit()) {
             if (train.getPendingPlatform1().equals(platform)) {
                 if (!platform.isIdle()) {
                     throw new TrainAlreadyInPlatform();
                 }
-                train.setHalf1InPlatform(true);
+                half1InPlatform = true;
             } else if (train.getPendingPlatform2().equals(platform)) {
                 if (!platform.isIdle()) {
                     throw new TrainAlreadyInPlatform();
                 }
-                train.setHalf2InPlatform(true);
+                half2InPlatform = true;
             } else {
                 throw new IncorrectPlatform(platformId, trainId);
             }
@@ -153,6 +154,8 @@ public class TrainStation {
                 // same time for the first train in queue.
                 if (!platform.isIdle()) throw new TrainAlreadyInPlatform();
                 platform.setTrain(train);
+                if (half1InPlatform) train.setHalf1InPlatform(true);
+                else if (half2InPlatform) train.setHalf2InPlatform(true);
             }
             if (!train.hasSplit() || train.hasBothHalvesInPlatform()) {
                 train.unload();
