@@ -2,13 +2,11 @@ package ar.edu.itba.pod.client;
 
 import ar.edu.itba.pod.client.constants.ArgumentValues;
 import ar.edu.itba.pod.client.constants.Arguments;
-import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
-import ar.edu.itba.pod.grpc.train.DepartResponse;
 import ar.edu.itba.pod.client.utils.SizeMapper;
-import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
-import ar.edu.itba.pod.grpc.train.ProceedRequest;
+import ar.edu.itba.pod.grpc.train.*;
 import ar.edu.itba.pod.grpc.train.TrainAdminServiceGrpc;
 import io.grpc.ManagedChannel;
+import shared.PlatformMessage;
 
 import static ar.edu.itba.pod.client.constants.Messages.*;
 
@@ -102,12 +100,14 @@ public class TrainAdminClient extends Client {
     private void proceed(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
         int platformId = Integer.parseInt(System.getProperty(Arguments.PLATFORM));
         String trainId = System.getProperty(Arguments.ID);
-        shared.PlatformMessage platform = stub.proceed(ProceedRequest.newBuilder().setPlatformId(platformId).setTrainId(trainId).build());
+        ProceedResponse res = stub.proceed(ProceedRequest.newBuilder().setPlatformId(platformId).setTrainId(trainId).build());
+        PlatformMessage platform = res.getPlatform();
         String platformSize = SizeMapper.toString(platform.getSize());
         shared.TrainMessage train = platform.getTrain();
         String trainTraction = train.getHasDoubleTraction() ? DOUBLE_TRAIN : SINGLE_TRAIN;
         String trainSize = SizeMapper.toString(train.getSize());
-        System.out.printf(TRAIN_UNLOAD, trainTraction, train.getId(), trainSize, train.getOccupancy(), platformId, platformSize);
+        int trainOccupancy = res.hasIsFirstHalf() ? 0 : train.getOccupancy();
+        System.out.printf(TRAIN_UNLOAD, trainTraction, train.getId(), trainSize, trainOccupancy, platformId, platformSize);
     }
 
     private void depart(TrainAdminServiceGrpc.TrainAdminServiceBlockingStub stub) {
@@ -119,13 +119,13 @@ public class TrainAdminClient extends Client {
         String trainSize = SizeMapper.toString(platform.getTrain().getSize());
         if (response.hasIsReadyToLeave()) {
             if (response.getIsReadyToLeave()) {
-                System.out.printf(TRAIN_READY_TO_LEAVE,trainId, trainSize,platformId, SizeMapper.toString(platform.getSize()));
+                System.out.printf(TRAIN_READY_TO_LEAVE, trainId, trainSize, platformId, SizeMapper.toString(platform.getSize()));
             } else {
                 occupancy = platform.getTrain().getOccupancy();
-                System.out.printf(TRAIN_REJOINED,trainId, trainSize,platformId, SizeMapper.toString(platform.getSize()),occupancy);
+                System.out.printf(TRAIN_REJOINED, trainId, trainSize, platformId, SizeMapper.toString(platform.getSize()), occupancy);
             }
         } else {
-            System.out.printf(TRAIN_LOAD,SINGLE_TRAIN,trainId, trainSize,platformId, SizeMapper.toString(platform.getSize()),occupancy);
+            System.out.printf(TRAIN_LOAD, SINGLE_TRAIN, trainId, trainSize, platformId, SizeMapper.toString(platform.getSize()), occupancy);
         }
     }
 }

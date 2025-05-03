@@ -4,6 +4,7 @@ import ar.edu.itba.pod.grpc.alert.PlatformAlert;
 import ar.edu.itba.pod.grpc.board.Board;
 import ar.edu.itba.pod.grpc.train.DepartResponse;
 import ar.edu.itba.pod.grpc.train.PlatformRequestMessage;
+import ar.edu.itba.pod.grpc.train.ProceedResponse;
 import ar.edu.itba.pod.server.exceptions.*;
 import io.grpc.stub.StreamObserver;
 import shared.PlatformMessage;
@@ -115,7 +116,7 @@ public class TrainStation {
         return null;
     }
 
-    public PlatformMessage proceedToPlatform(String trainId, int platformId) {
+    public ProceedResponse proceedToPlatform(String trainId, int platformId) {
         // getById will throw if platform not found.
         Platform platform = platforms.getById(platformId);
 
@@ -148,7 +149,7 @@ public class TrainStation {
                 throw new IncorrectPlatform(platformId, trainId);
             }
         }
-        PlatformMessage platformMessage;
+        ProceedResponse.Builder res = ProceedResponse.newBuilder();
         synchronized (train) {
             synchronized (platform) {
                 if (!platform.isOpen()) throw new PlatformClosed(platformId);
@@ -161,20 +162,19 @@ public class TrainStation {
             }
             // Need to create message before unloading or the response will say that 0
             // passengers where unloaded...
-            platformMessage = platform.toMessage();
+            res.setPlatform(platform.toMessage());
             if (!train.hasSplit() || train.hasBothHalvesInPlatform()) {
                 train.unload();
                 trainsOnPlatform.add(train.getId());
                 waitingTrains.remove();
             } else {
                 // This is the case that the train has split and only one half is in platform.
-                // Should set the occupancy in platformMessage to 0.
-                // But platformMessage is immutable....
+                res.setIsFirstHalf(true);
             }
         }
 
         boardUpdate();
-        return platformMessage;
+        return res.build();
     }
 
     public DepartResponse loadPassengersAndLeave(int platformId, String trainId, int occupancy) {
