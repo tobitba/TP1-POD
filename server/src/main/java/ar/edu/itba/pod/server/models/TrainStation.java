@@ -205,9 +205,9 @@ public class TrainStation {
                 }
             }
 
+            resBuilder.setPlatform(platform.toMessage());
             platform.setTrain(null);
 
-            resBuilder.setPlatform(platform.toMessage());
             // Order of operations in important in case 2.1 is called for train A
             // at the same time 2.3 is called for train A.
             if (!train.hasSplit() || isReadyToLeave) {
