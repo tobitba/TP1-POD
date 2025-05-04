@@ -141,28 +141,28 @@ public class TrainStation {
         boolean half2InPlatform = false;
 
         TrainMessage trainMessage = train.toMessage();
-
-        if (train.hasSplit()) {
-            if (train.getPendingPlatform1().equals(platform)) {
-                if (!platform.isIdle()) {
-                    throw new TrainAlreadyInPlatform();
-                }
-                half1InPlatform = true;
-            } else if (train.getPendingPlatform2().equals(platform)) {
-                if (!platform.isIdle()) {
-                    throw new TrainAlreadyInPlatform();
-                }
-                half2InPlatform = true;
-            } else {
-                throw new IncorrectPlatform(platformId, trainId);
-            }
-        } else {
-            if (!train.getPendingPlatform1().equals(platform)) {
-                throw new IncorrectPlatform(platformId, trainId);
-            }
-        }
         ProceedResponse.Builder res = ProceedResponse.newBuilder();
+
         synchronized (train) {
+            if (train.hasSplit()) {
+                if (train.getPendingPlatform1().equals(platform)) {
+                    if (!platform.isIdle()) {
+                        throw new TrainAlreadyInPlatform();
+                    }
+                    half1InPlatform = true;
+                } else if (train.getPendingPlatform2().equals(platform)) {
+                    if (!platform.isIdle()) {
+                        throw new TrainAlreadyInPlatform();
+                    }
+                    half2InPlatform = true;
+                } else {
+                    throw new IncorrectPlatform(platformId, trainId);
+                }
+            } else {
+                if (!train.getPendingPlatform1().equals(platform)) {
+                    throw new IncorrectPlatform(platformId, trainId);
+                }
+            }
             synchronized (platform) {
                 if (!platform.isOpen()) throw new PlatformClosed(platformId);
                 // Need to check for isIdle in case assignPlatform is called twice at the
