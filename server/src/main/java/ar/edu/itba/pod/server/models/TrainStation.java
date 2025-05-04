@@ -16,7 +16,6 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class TrainStation {
-    //TODO: revisar concurrent
     private final PlatformCollection platforms = new PlatformCollection();
     private final Queue<Train> waitingTrains = new ConcurrentLinkedQueue<>();
     private final Lock waitingTrainLock = new ReentrantLock();
@@ -77,7 +76,6 @@ public class TrainStation {
                 } else {
                     Platform platform = platforms.getAdecuatePlatform(train.getSize());
                     if (platform == null && train.hasDoubleTraction() && train.getSize() != Size.SIZE_S) {
-                        // TODO: acá maybe falta concurrencia xq podría ser que entre que chequeo para platform2
                         // se desocupó un andén más grande y podría meter al tren sin splitear.
                         Size prevSize = null;
                         switch (train.getSize()) {

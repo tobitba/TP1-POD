@@ -12,7 +12,6 @@ import shared.TrainMessage;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-// TODO: ask if multiple observers can be registered to the same platform
 public class AlertManager {
     private final Map<Integer, StreamObserver<PlatformAlert>> registeredPlatforms;
 

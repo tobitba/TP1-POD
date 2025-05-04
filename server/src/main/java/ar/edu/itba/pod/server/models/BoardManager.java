@@ -10,7 +10,6 @@ import ar.edu.itba.pod.grpc.board.Board;
 import shared.PlatformMessage;
 
 public class BoardManager {
-    // TODO: check concurrency for observers list
     private final List<StreamObserver<Board>> observers = new ArrayList<>();
 
     public void update(List<PlatformMessage> platformMessages) {
