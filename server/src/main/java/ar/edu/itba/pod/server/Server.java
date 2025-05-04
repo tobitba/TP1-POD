@@ -19,7 +19,7 @@ public class Server {
         BoardManager boardManager = new BoardManager();
         AlertManager alertManager = new AlertManager();
         TrainStation trainStation = new TrainStation(boardManager, alertManager);
-        int port = 50051;
+        int port = System.getProperty("port") != null ? Integer.parseInt(System.getProperty("port")) : 50051;
         io.grpc.Server server = ServerBuilder.forPort(port)
                 .addService(new PlatformAdminServant(trainStation))
                 .addService(new TrainAdminServant(trainStation))
