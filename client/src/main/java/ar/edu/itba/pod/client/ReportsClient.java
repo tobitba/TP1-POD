@@ -55,8 +55,8 @@ public class ReportsClient extends Client{
         try (FileWriter writer = new FileWriter(outPath)) {
             for (TrainMessage trainMessage : waitingTrains) {
                 String size = SizeMapper.toString(trainMessage.getSize());
-                String line = trainMessage.getHasDoubleTraction()? Messages.DOUBLE_TRAIN: Messages.SINGLE_TRAIN
-                        + String.format(Messages.WAITING_TRAIN, trainMessage.getId(), size, trainMessage.getOccupancy());
+                String traction = trainMessage.getHasDoubleTraction()? Messages.DOUBLE_TRAIN: Messages.SINGLE_TRAIN;
+                String line = traction + String.format(Messages.WAITING_TRAIN, trainMessage.getId(), size, trainMessage.getOccupancy());
                 writer.write(line + "\n");
             }
         }
