@@ -90,7 +90,7 @@ public class ReportsClient extends Client{
                         SizeMapper.toString(platformMessage.getSize()),
                         trainMessage.getOccupancy()
                 );
-                writer.write(line + "\n");
+                writer.write(line);
             }
         } catch (IOException e) {
             System.out.printf(Messages.FILE_WRITER_ERROR, outPath, e.getMessage());

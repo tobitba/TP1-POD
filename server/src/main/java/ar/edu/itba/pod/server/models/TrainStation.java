@@ -10,10 +10,7 @@ import io.grpc.stub.StreamObserver;
 import shared.Size;
 import shared.TrainMessage;
 
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Queue;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -250,8 +247,11 @@ public class TrainStation {
     }
 
     public Queue<Train> getWaitingTrains() {
-        // TODO: implement lock
         return waitingTrains;
+    }
+
+    public Collection<Pair<Train, Platform>> getTrainHistory() {
+        return trainHistory.values();
     }
 
     public Platform getPlatformById(int id) {
